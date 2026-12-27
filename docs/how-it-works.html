@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QTrader in pictures</title>
+<style>
+:root{color-scheme:light;--page:#eef1f0;--card:#fff;--ink:#14211f;--ink2:#52625f;--line:#ccd5d3;
+--ai:#1f5fbf;--ai-bg:#e3edfb;--code:#14211f;--code-ink:#fff;--you:#8a4b00;--you-bg:#ffe9c4;--stop:#a8322a}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0e1514;--card:#17201e;--ink:#e9f0ee;--ink2:#9fb0ac;--line:#33413e;
+--ai:#8db9ff;--ai-bg:#1b2d49;--code:#dfe8e6;--code-ink:#101816;--you:#ffc877;--you-bg:#43300f;--stop:#ff9b91}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:40px 24px 72px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.1;letter-spacing:-.02em;margin:0 0 12px;max-width:18ch;text-wrap:balance}
+h2{font-size:clamp(22px,3vw,29px);line-height:1.2;letter-spacing:-.01em;margin:0 0 6px;text-wrap:balance}
+p{margin:0}.sub{color:var(--ink2);max-width:64ch}
+section{margin-top:60px}
+.key{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:20px}
+.tag{padding:3px 12px;border-radius:6px;font-size:14px;font-weight:600}
+.ai{background:var(--ai-bg);color:var(--ai)}.code{background:var(--code);color:var(--code-ink)}.you{background:var(--you-bg);color:var(--you)}
+/* the cycle */
+.path{list-style:none;margin:24px 0 0;padding:0}
+.path li{display:grid;grid-template-columns:34px 1fr 250px;gap:0 18px;position:relative;padding-bottom:18px}
+.path li:not(:last-child)::before{content:"";position:absolute;left:16px;top:32px;bottom:-2px;width:2px;background:var(--line)}
+.dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;position:relative}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+.box b{display:block;font-size:17px}.box p{color:var(--ink2);font-size:15px}
+.who{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.who span{font-size:13px;padding:2px 9px;border-radius:5px;font-weight:600}
+.exit{align-self:center;color:var(--ink2);font-size:14px;padding-left:16px;border-left:2px dashed var(--line)}
+.here .box{border:2px solid var(--stop)}.here .exit{color:var(--stop);border-color:var(--stop);font-weight:600}
+/* teams */
+.teams{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:24px}
+.team{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px}
+.team.wide{grid-column:1/-1}
+.head{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}.head strong{font-size:34px;line-height:1;color:var(--ai);font-variant-numeric:tabular-nums}
+.head h3{margin:0;font-size:18px}.head code{margin-left:auto}.head code+code{margin-left:0}
+code{font:600 14px Consolas,monospace;background:var(--page);padding:2px 7px;border-radius:4px;overflow-wrap:anywhere}
+.people{display:grid;gap:8px 24px;margin:0}.wide .people{grid-template-columns:repeat(3,1fr)}
+.people div{border-top:1px solid var(--line);padding-top:7px}
+dt{font-weight:600;font-size:15px}dd{margin:0;color:var(--ink2);font-size:14px}
+/* power */
+.lanes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:24px}
+.lane{border-radius:8px;padding:20px}.lane h3{margin:0 0 10px;font-size:20px}.lane ul{margin:0;padding-left:18px}.lane li{margin:6px 0;font-size:15px}
+.line{margin-top:16px;border:2px solid var(--stop);border-radius:8px;padding:14px 18px}.line b{color:var(--stop)}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:20px}.nums div{border-top:3px solid var(--ink);padding-top:8px}
+.nums strong{display:block;font-size:30px;line-height:1.1;letter-spacing:-.02em}.nums span{font-size:14px;color:var(--ink2)}
+/* loop */
+.loop{list-style:none;padding:0;margin:24px 0 0;display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+.loop li{border-radius:8px;padding:14px 12px;font-size:14px;position:relative}.loop b{display:block;font-size:16px;margin-bottom:4px;line-height:1.25}
+.loop li:not(:last-child)::after{content:"";position:absolute;right:-9px;top:20px;border:7px solid transparent;border-left-color:var(--ink2);border-right:0;z-index:1}
+.back{margin-top:12px;color:var(--ink2);font-size:15px}
+.ask{display:grid;grid-template-columns:150px 1fr;margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.ask>*{padding:12px 18px;border-top:1px solid var(--line)}.ask>:nth-child(-n+2){border-top:0}.ask dt{background:var(--you-bg);color:var(--you)}.ask dd{font-size:16px;color:var(--ink)}
+@media(max-width:820px){main{padding:28px 16px 56px}section{margin-top:44px}.path li{grid-template-columns:34px 1fr;gap:0 12px}.exit{grid-column:2;margin-top:8px}
+.teams,.lanes,.wide .people{grid-template-columns:1fr}.nums{grid-template-columns:1fr 1fr}.loop{grid-template-columns:1fr}.loop li:not(:last-child)::after{right:auto;left:16px;top:auto;bottom:-9px;border:7px solid transparent;border-top-color:var(--ink2);border-bottom:0}
+.ask{grid-template-columns:1fr}.ask>:nth-child(2){border-top:0}.ask dd{border-top:0;padding-top:8px}}
+</style>
+</head>
+<body><main>
+<header>
+<h1>How the QTrader desk works</h1>
+<p class="sub">31 AI agents work like the people of a trading company. Program code holds the money and the rules. All of it is simulated money.</p>
+<div class="key"><span class="tag ai">AI agent: thinks and proposes</span><span class="tag code">Code: checks and carries out</span><span class="tag you">You: decide</span></div>
+</header>
+
+<section>
+<h2>One trading cycle, from your command to a trade</h2>
+<p class="sub">An idea can end at almost every step, and most do. In red: where your cycle of 24 December stopped.</p>
+<ol class="path">
+<li><span class="dot ai">0</span><div class="box"><b>Ask for ideas, if you like</b><p>You type /research. Code scans 200 stocks. One agent picks up to five, another argues against each. No token is needed.</p><div class="who"><span class="ai">stock-scout</span><span class="ai">stock-critic</span></div></div><p class="exit">You choose one, or none</p></li>
+<li><span class="dot you">1</span><div class="box"><b>You type /cycle</b><p>Add a symbol, such as /cycle ABB, to choose the stock yourself. In Claude Code, opened in the desk folder. The watch must be running. A real stock needs the free Upstox token.</p></div></li>
+<li><span class="dot ai">2</span><div class="box"><b>Pick a stock</b><p>The economist reads rates, inflation and the dollar. If you named no stock, the CEO chooses from the watchlist.</p><div class="who"><span class="ai">macro</span><span class="ai">ceo</span></div></div><p class="exit">Your cycle: DEMOUP picked, DEMO passed over</p></li>
+<li><span class="dot ai">3</span><div class="box"><b>Study it</b><p>Four analysts work at the same time, each on one kind of evidence.</p><div class="who"><span class="ai">technicals</span><span class="ai">fundamentals</span><span class="ai">news</span><span class="ai">quant</span></div></div><p class="exit">Ends if none of them sees a reason to buy</p></li>
+<li class="here"><span class="dot ai">4</span><div class="box"><b>Argue about it</b><p>One agent argues for buying, one against. The research head decides.</p><div class="who"><span class="ai">bull</span><span class="ai">bear</span><span class="ai">research-head</span></div></div><p class="exit">Your cycle stopped here: no clear reason for a rise within 5 to 20 sessions</p></li>
+<li><span class="dot ai">5</span><div class="box"><b>Build the trade</b><p>Price to buy at, price to give up at, price to aim for, and how many shares.</p><div class="who"><span class="ai">portfolio-manager</span></div></div><p class="exit">May pass if no good trade fits</p></li>
+<li><span class="dot code">6</span><div class="box"><b>Check every limit</b><p>Code compares the trade with the risk rules. No agent can change them.</p></div><p class="exit">Sent back if it breaks a limit</p></li>
+<li><span class="dot ai">7</span><div class="box"><b>Review and plan the order</b><p>The risk chief and investment chief can shrink or refuse it, never enlarge it.</p><div class="who"><span class="ai">cro</span><span class="ai">cio</span><span class="ai">execution-trader</span></div></div><p class="exit">Ends if either refuses</p></li>
+<li><span class="dot you">8</span><div class="box"><b>Your approval, only if needed</b><p>A trade inside your mandate goes ahead by itself. Any other trade waits for you.</p></div><p class="exit">You can refuse</p></li>
+<li><span class="dot code">9</span><div class="box"><b>Buy, guard, sell</b><p>The watch sends the paper order when the market is open, then sells at the stop, the target or the last day.</p></div></li>
+<li><span class="dot ai">10</span><div class="box"><b>Learn</b><p>The coach looks at closed trades. A lesson counts only after 5 of them support it.</p><div class="who"><span class="ai">performance-coach</span></div></div></li>
+</ol>
+</section>
+
+<section>
+<h2>Seven teams, each started by its own command</h2>
+<p class="sub">Type the commands in the desk window. A team does nothing until you ask it to. You can also start one from a terminal in the QTrader folder with <code>uv run python -m qtrader team trading</code>. The other names are ideas, review, simulation, tech, security, models and community. No team starts this way during a halt or while it is already running.</p>
+<div class="teams">
+<div class="team wide"><div class="head"><strong>15</strong><h3>Trading desk</h3><code>/cycle</code></div><dl class="people">
+<div data-agents="ceo"><dt>CEO</dt><dd>picks what to study</dd></div><div data-agents="macro"><dt>Economist (macro)</dt><dd>rates, inflation, currency</dd></div><div data-agents="technicals"><dt>Technicals</dt><dd>the price chart</dd></div>
+<div data-agents="fundamentals"><dt>Fundamentals</dt><dd>the company's figures</dd></div><div data-agents="news"><dt>News</dt><dd>headlines and events</dd></div><div data-agents="quant"><dt>Quant</dt><dd>how simple rules did before</dd></div>
+<div data-agents="bull bear"><dt>Bull and Bear</dt><dd>argue for and against</dd></div><div data-agents="research-head"><dt>Research head</dt><dd>decides if there is a case</dd></div><div data-agents="portfolio-manager"><dt>Portfolio manager</dt><dd>builds the trade</dd></div>
+<div data-agents="cro cio"><dt>CRO and CIO</dt><dd>review it, may refuse</dd></div><div data-agents="execution-trader"><dt>Execution trader</dt><dd>plans the order</dd></div><div data-agents="trade-ops performance-coach"><dt>Trade ops and Coach</dt><dd>explain errors, draw lessons</dd></div></dl></div>
+<div class="team"><div class="head"><strong>2</strong><h3>Stock ideas</h3><code>/research</code></div><dl class="people"><div data-agents="stock-scout"><dt>Stock scout</dt><dd>picks options from the scan</dd></div><div data-agents="stock-critic"><dt>Stock critic</dt><dd>argues against each</dd></div></dl></div>
+<div class="team"><div class="head"><strong>1</strong><h3>Second look</h3><code>/review</code></div><dl class="people"><div data-agents="trade-reviewer"><dt>Trade reviewer</dt><dd>says keep or sell for trades you hold</dd></div></dl></div>
+<div class="team"><div class="head"><strong>2</strong><h3>Simulation team</h3><code>/simulate</code></div><dl class="people"><div data-agents="sim-trader"><dt>Simulation trader</dt><dd>chooses for a pretend account</dd></div><div data-agents="sim-checker"><dt>Simulation checker</dt><dd>strikes off weak choices</dd></div></dl></div>
+<div class="team"><div class="head"><strong>2</strong><h3>Model team</h3><code>/study</code></div><dl class="people"><div data-agents="ml-engineer"><dt>ML engineer</dt><dd>trains prediction models</dd></div><div data-agents="model-validator"><dt>Model validator</dt><dd>tries to prove them wrong</dd></div></dl></div>
+<div class="team wide"><div class="head"><strong>6</strong><h3>Tech and security team</h3><code>/change</code><code>/security</code></div><dl class="people"><div data-agents="tech-lead"><dt>Tech lead</dt><dd>plans and reviews</dd></div><div data-agents="web-engineer"><dt>Web engineer</dt><dd>dashboard and website</dd></div><div data-agents="platform-engineer"><dt>Platform engineer</dt><dd>the program code</dd></div><div data-agents="qa-engineer"><dt>QA engineer</dt><dd>tests the result</dd></div><div data-agents="security-engineer"><dt>Security engineer</dt><dd>checks that each change is safe</dd></div><div data-agents="security-auditor"><dt>Security auditor</dt><dd>looks for weak spots in the whole desk</dd></div></dl></div>
+<div class="team wide"><div class="head"><strong>3</strong><h3>Community team</h3><code>/community</code></div><dl class="people"><div data-agents="signal-scout"><dt>Signal scout</dt><dd>reads what others trade</dd></div><div data-agents="community-manager"><dt>Community manager</dt><dd>writes draft posts</dd></div><div data-agents="compliance"><dt>Compliance</dt><dd>checks each draft</dd></div></dl></div>
+</div>
+</section>
+
+<section>
+<h2>Where you look: your company's website</h2>
+<p class="sub">Start it with <code>uv run python -m qtrader dashboard</code>. It opens by itself and stays up to date without reloading. These pages only show. The buttons are on a separate controls page.</p>
+<div class="teams"><div class="team wide"><dl class="people"><div data-page="index"><dt>Home</dt><dd>what needs you, the money, and every report</dd></div><div data-page="trades"><dt>Trades</dt><dd>each trade from plan to sale, with stop, target, result, and what changed since it was bought</dd></div><div data-page="research"><dt>Research</dt><dd>ideas for and against, and every stock in the scan</dd></div><div data-page="approvals"><dt>Approvals</dt><dd>what waits for your yes</dd></div><div data-page="runs"><dt>Decisions</dt><dd>every cycle as a map, step by step</dd></div><div data-page="agents"><dt>Company</dt><dd>who reports to whom, and what each one said</dd></div><div data-page="models"><dt>Models</dt><dd>prediction models, their exams, and how many company results are collected</dd></div><div data-page="simulation"><dt>Simulation</dt><dd>pretend money on real prices: agents, models, index fund and luck, side by side</dd></div><div data-page="community"><dt>Community</dt><dd>draft posts and other traders</dd></div><div data-page="risk"><dt>Risk</dt><dd>how close the desk is to each limit</dd></div><div data-page="operations"><dt>Systems</dt><dd>whether everything is running</dd></div><div data-page="security"><dt>Security</dt><dd>the last audit, who came to the door, and who may see what</dd></div></dl></div></div>
+</section>
+
+<section>
+<h2>Who sees what: ranks and reports</h2>
+<p class="sub">Every few minutes each robot files a report, from the bottom up. A manager gets the reports of the people directly below and passes on what matters. Code writes them from the records, so they use no agent run.</p>
+<ol class="loop">
+<li class="ai"><b>Rank 5: staff</b>see their own work and the pages of their job</li>
+<li class="ai"><b>Rank 4: leads</b>also see everything of their team</li>
+<li class="ai"><b>Rank 3: heads</b>see their whole department, and nothing of another</li>
+<li class="ai"><b>Rank 2: CEO</b>gets every warning, and opens every page</li>
+<li class="you"><b>Rank 1: you</b>see everything, and hear only what nobody else may decide</li>
+</ol>
+<p class="back">You can look through the eyes of any rank. You can also give somebody a pass with <code>uv run python -m qtrader pass ceo "their name"</code>. It works on this computer, runs out by itself and can press no button. The server and the database both refuse what is above a rank, and each refusal is on the Security page.</p>
+</section>
+
+<section>
+<h2>Agents propose, code enforces, you decide</h2>
+<div class="lanes">
+<div class="lane ai"><h3>Agents can</h3><ul><li>read the data they are given</li><li>argue, plan and refuse</li><li>hand in an answer, which is then checked</li></ul></div>
+<div class="lane code"><h3>Code does</h3><ul><li>every limit check</li><li>every paper order, stop and booking</li><li>the records, so a past cycle can be replayed</li></ul></div>
+<div class="lane you"><h3>Only you can</h3><ul><li>change the limits and the mandate</li><li>approve posts and website changes</li><li>end a full stop of the desk</li></ul></div>
+</div>
+<div class="nums"><div><strong>0.5%</strong><span>most of the money one trade may lose at its stop</span></div><div><strong>10%</strong><span>most in one stock</span></div><div><strong>2%</strong><span>lost in a day: no new trades until the next day</span></div><div><strong>8%</strong><span>below the peak: stopped until you resume</span></div></div>
+<p class="line"><b>No path to real money exists.</b> Orders reach only the simulated broker and, if you add a token, Upstox's test environment. <code>uv run python -m qtrader ready</code> lists what still stands before real money: what code can check, and four points only you can settle. The Systems page shows the same list. It switches nothing.</p>
+<p class="back">Each day from 08:00 the watch compares our rules for NSE with what Upstox publishes: holidays, today's hours, and the series and price step of every real stock you added. Until that check is made, no real stock is bought that day. If today turns out to be a holiday, nothing is bought. If one stock changed, only that stock is left out. Selling is never held back, and the made-up stocks need no check. The check changes no rule by itself: the watch tells you what to correct.</p>
+</section>
+
+<section>
+<h2>Keep or sell? A second look at what the desk holds</h2>
+<p class="sub">Code already sells at the stop, the target or the time limit. This is for the time in between, when something has changed and you want to know if the reason for buying still holds.</p>
+<ol class="loop">
+<li class="code"><b>Code notices</b>the price went half the way to the stop, closed below its 50-day average or fell unusually far in a day, time runs out, news came out, or the daily rule check found something</li>
+<li class="you"><b>You ask</b>/review, when the Trades page says it is worth a second look</li>
+<li class="ai"><b>One agent reads</b>why the desk bought it, what changed since, and the news</li>
+<li class="ai"><b>It says keep or sell</b>and why, and what would show that it is wrong. A sale must rest on something that changed</li>
+<li class="you"><b>You decide</b>the Sell button on the controls page, or <code>uv run python -m qtrader close SYMBOL</code></li>
+</ol>
+<p class="back">It is advice and sells nothing. It cannot move a stop or buy more. If nothing changed, no agent runs. A stock whose prices are too old is named and left out, and news that could not be read is said to be missing. The Trades page keeps the last advice beside each trade, and the reviewer's report tells you when something new has come up.</p>
+</section>
+
+<section>
+<h2>The simulation: who chooses best with the same money?</h2>
+<p class="sub">You name an amount, such as ₹10,000: <code>uv run python -m qtrader simulate --amount 10000</code>. Everybody gets that much pretend money and trades at real prices, by the same rules and with every charge. Only who chooses is different.</p>
+<ol class="loop">
+<li class="code"><b>The past first</b>four prediction models trade the last two years day by day, knowing only what was known then</li>
+<li class="ai"><b>Then the agents join</b>all begin again from today, because nobody can know what comes next</li>
+<li class="ai"><b>/simulate each evening</b>one agent chooses, another strikes off weak choices</li>
+<li class="code"><b>Next opening</b>code buys, then sells at the stop or after 60 trading days. Each account holds up to 6 stocks, and puts less money in those that jump about</li>
+<li class="code"><b>Every forecast is scored</b>against a simple guess, month by month</li>
+<li class="code"><b>Two larger models</b>a blend of five, and TabICLv2, a transformer. They learn from prices since 2004 and put the 200 stocks in order</li>
+<li class="code"><b>A wider list, if you add it</b><code>simulate --wider</code> gives the blend one more account, which chooses among the 1,000 most traded companies</li>
+<li class="you"><b>You compare</b>with an index fund, and with 200 accounts that choose at random</li>
+</ol>
+<p class="back">The watch takes in each new close by itself. A choice counts only if it was made before the market opened again. The simulation has books of its own: nothing in it reaches the desk's trades, its models or its limits. Its models have not passed the desk's exam. The transformer needs PyTorch in a folder beside this one, and without that folder it is left out. The account with the wider list can join only before the first opening, so that all start on the same day. It asks its model every fifth trading day, and on 2018 to 2024 it made hardly more than the index fund. A good result is no promise, and the past looks better than it was, because companies that dropped off the list are missing.</p>
+</section>
+
+<section>
+<h2>How the website and dashboard get better</h2>
+<p class="sub">You describe it, the tech team builds it on a copy, and it is tested and reviewed before anything goes live.</p>
+<ol class="loop">
+<li class="you"><b>You ask</b>/change and what you want</li>
+<li class="ai"><b>Tech lead plans</b>splits the work, says what counts as done</li>
+<li class="ai"><b>Web engineer builds</b>on a copy of the pages</li>
+<li class="ai"><b>QA tests</b>opened on a desktop, a phone and an ultrawide screen</li>
+<li class="ai"><b>Security checks</b>looks for ways to abuse it</li>
+<li class="ai"><b>Tech lead reviews</b>approves or sends it back</li>
+<li class="you"><b>You release</b>or it goes live by itself, see below</li>
+</ol>
+<p class="back">A change to the dashboard's pages alone goes live by itself once every review passes and the home market is closed. The public website and all program code wait for you.</p>
+<p class="back">QA, security or the tech lead can send it back, for at most 3 rounds. After a release, <code>rollback</code> takes it out again.</p>
+<p class="back">A long change reaches them in pages, and none of them can hand in a verdict before reading every page. If one ends without a verdict, the next one starts with its own number of looks at the code.</p>
+<p class="back"><code>/security</code> checks the whole desk. Code runs eleven checks. Among them are known weaknesses in the packages the desk uses, and whether the website opens to anybody without a key. The auditor reads the code for more, and the engineer tries to disprove each finding. It changes nothing: you decide what goes to <code>/change</code>.</p>
+<dl class="ask">
+<dt>Where</dt><dd>On the public website in web/site, the opening section</dd>
+<dt>What is wrong</dt><dd>it is only text, and a visitor cannot see how the desk works.</dd>
+<dt>What you want</dt><dd>Add a drawn picture of the path from research to trade, in the order the desk works.</dd>
+<dt>Good means</dt><dd>A new visitor understands it in 10 seconds. On a phone the steps stack and nothing scrolls sideways.</dd>
+<dt>Keep</dt><dd>the paper trading notice, every loss and the risks.</dd>
+</dl>
+<p class="back">The five parts of a good request. Read the right-hand side from top to bottom and you have one you can use.</p>
+</section>
+<p class="back">With your read-only Upstox token set, the watch also collects the quarterly results of all 200 companies once a day. Each figure is kept with the day it was first seen, and a correction never replaces it. No model uses them yet: that needs at least a year of results. The Models page shows how many there are.</p>
+<p class="back">Updated 27 December 2026. A test compares this page with the agents, commands, pages and limits of the desk, and fails if they differ.</p>
+</main></body></html>

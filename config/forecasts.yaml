@@ -1,0 +1,11 @@
+# What a prediction model has to prove. Code enforces this file. Agents cannot read or change it.
+least_days: 750                 # daily prices per stock, about three years
+least_stocks: 2
+shadow_days: 30                 # trading days it forecasts live before anyone sees it
+retire_after_days: 250          # a model this old has to earn its place again
+checks:
+  deflated_probability: 0.95    # that its edge is real, given how many attempts were made
+  most_overfitting: 0.30        # probability that the best variant was picked by luck
+  splits_won: 0.70              # share of the 15 mixed splits in which it beat the baseline
+  most_calibration_error: 0.05  # average gap between a stated probability and what happened
+  implausible_auc: 0.75         # daily prices do not allow this. Something leaks

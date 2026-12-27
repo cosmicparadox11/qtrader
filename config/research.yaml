@@ -1,0 +1,10 @@
+# The market scan behind /research. After each close, code reads the daily prices of every stock on the list.
+# Two agents then turn the best of them into options for you. Nothing here buys anything.
+market: IN_NSE
+stock_list: https://www.niftyindices.com/IndexConstituent/ind_nifty200list.csv   # Nifty 200, kept by NSE Indices.
+                                       # Read on 24 December 2026. It is fetched again every week
+least_daily_value: "100000000"         # rupees traded a day, 20-day average. The largest position (10 lakh)
+                                       # may be at most 1% of that, by the limits in risk.yaml
+shortlist: 12                          # stocks the agents get to see
+per_sector: 3                          # most of them from one sector
+options: 5                             # most the agents may present to you

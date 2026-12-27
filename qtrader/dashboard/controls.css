@@ -1,0 +1,20 @@
+:root { color-scheme: light dark; --line: #8884; --quiet: #777; --accent: #257de0; }
+body { font: 15px/1.5 system-ui, "Segoe UI", sans-serif; max-width: 900px; margin: 0 auto; padding: 24px 16px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 16px; margin: 32px 0 8px; }
+p { margin: 4px 0; overflow-wrap: anywhere; }
+.item { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 10px 0; }
+.quiet { color: var(--quiet); }
+.row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+form { margin: 0; }
+button {
+  font: inherit; padding: 7px 16px; border-radius: 8px; border: 1px solid var(--line);
+  cursor: pointer; background: transparent; color: inherit;
+}
+button.main { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.stop { background: #b3261e; border-color: #b3261e; color: #fff; }
+.said { border-left: 4px solid var(--accent); padding: 8px 14px; margin: 16px 0; white-space: pre-wrap; }
+pre { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; padding: 12px; font-size: 13px; }
+pre span { display: block; min-height: 1.5em; }
+.add { background: #0aac2322; }
+.cut { background: #dc3c3d22; }

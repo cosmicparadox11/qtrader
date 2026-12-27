@@ -1,0 +1,18 @@
+# The desk's own limits, on top of the exchange's rules. Starting values for testing on paper, not advice.
+# Percentages are of the desk's equity unless the line says otherwise. Agents cannot read or change this file.
+starting_cash: "10000000"            # 1 crore of simulated rupees
+loss_at_stop_pct: "0.5"              # the most one trade may lose if its stop is hit, charges included
+gain_per_loss: "1"                   # the gain at the target must be at least this many times the loss at the stop
+position_pct: "10"
+exposure_pct: "100"                  # no borrowing
+sector_pct: "25"
+daily_loss_halt_pct: "2"             # no new trades until the next day
+drawdown_halt_pct: "8"               # from the highest equity so far. Ends only with `qtrader resume`
+limit_distance_pct: "1"              # of the last price
+share_of_daily_value_pct: "1"        # of the stock's average traded value over 20 days
+orders_per_day: 20
+max_sessions: 20                     # the longest a position may be held
+quote_age_seconds: 60                # an older price is not used for an order
+approval_minutes: 15
+approval_move_pct: "0.5"             # an approval lapses if the price has moved further than this
+paper_slippage_pct: "0.05"           # of the price, against us, on every simulated fill

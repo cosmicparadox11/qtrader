@@ -1,0 +1,18 @@
+# What the agents run on:
+#   plan   your own Claude plan (Pro or higher), inside Claude Code. No API key.
+#   local  a free model on this computer, through Ollama. No account.
+#   api    an Anthropic API key, billed per use.
+run_on: plan
+
+# On a plan, the agents use the model you picked in Claude Code. An agent file can name another.
+
+local:
+  url: http://localhost:11434
+  model: ""                 # for example the name shown by `ollama list`
+  thinking: false           # true lets it think longer first. Slower, and it needs more room
+  timeout_seconds: 1800     # local models are slower
+
+api:
+  model: claude-opus-5-6
+  effort: medium
+  roles: {}                 # a role listed here overrides the two lines above

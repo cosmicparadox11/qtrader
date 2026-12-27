@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>QTrader desk blueprint</title>
+<meta name="claude:search" content="Visual blueprint for QTrader, a self-hosted trading company run by 31 AI agents. Ten numbered sections cover the org chart, trade graph, agent harness, memory, loops, prediction models, tech team, AI-Trader connection and build order, with diagrams and prompts to copy. Starts with Indian stocks in rupees. White page with green, purple and red cards. Also known as a multi-agent architecture plan.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#131416);--ink:light-dark(#131416,#f1f1ee);--mute:light-dark(#55585e,#a9acb3);--line:light-dark(#d9dbdf,#3a3d43);
+--grey:light-dark(#f2f3f5,#1e2023);
+--ai:light-dark(#6a35d0,#b99bff);--aibg:light-dark(#f0e9fd,#2a2140);
+--code:light-dark(#12704a,#5fd0a0);--codebg:light-dark(#e2f3ea,#15302a);
+--you:light-dark(#c3222e,#ff8b8f);--youbg:light-dark(#fde8e9,#3b1d21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+main,header,footer{max-width:1080px;margin:auto;padding-inline:max(16px,4vw)}
+h1,h2,h3,p,ol,ul,figure{margin:0}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;letter-spacing:-.03em;font-weight:500;text-wrap:balance}
+h2{font-size:clamp(28px,4.6vw,42px);line-height:1.08;letter-spacing:-.03em;font-weight:500}
+h3{font-size:17px;font-weight:700}
+code,pre,.m{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+code{font-size:.88em;background:var(--grey);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+a{color:inherit}
+header{padding-block:40px 8px;display:grid;gap:18px}
+header p{max-width:66ch;color:var(--mute);font-size:18px}
+nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+nav a{flex:none;border:1px solid var(--line);border-radius:99px;padding:10px 15px;text-decoration:none;font-size:14px;font-weight:500}
+nav a:hover{background:var(--grey)}
+section{padding-block:44px;border-top:1px solid var(--line);display:grid;gap:22px}
+.top{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr);gap:8px 28px;align-items:start}
+.num{font-size:clamp(64px,12vw,120px);line-height:.85;letter-spacing:-.06em;font-weight:400}
+.claim{font-size:20px;font-weight:500;margin-top:6px}
+.lead{color:var(--mute);max-width:68ch;margin-top:10px}
+.key{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border-radius:99px;padding:5px 13px;font-size:14px;font-weight:500;border:1px solid var(--line);background:var(--grey)}
+.ai{background:var(--aibg);border-color:var(--ai);color:var(--ai)}
+.code{background:var(--codebg);border-color:var(--code);color:var(--code)}
+.you{background:var(--youbg);border-color:var(--you);color:var(--you)}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;height:auto}
+.wide svg{min-width:760px}
+svg text{font-family:"DM Sans",system-ui,sans-serif;fill:var(--ink)}
+svg .s{font-size:12px;fill:var(--mute)}svg .t{font-size:14px;font-weight:700}svg .l{font-size:12px;fill:var(--mute)}
+figcaption{font-size:14.5px;color:var(--mute);margin-top:12px;max-width:80ch}
+.lvl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;padding-block:14px;border-top:1px solid var(--line)}
+.lvl:first-child{border:0;padding-top:0}
+.lvl>div:first-child span{display:block;color:var(--mute);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.card{border-radius:10px;padding:13px 15px;background:var(--grey);font-size:14.5px;line-height:1.45}
+.card b{display:block;font-size:15.5px}
+.card.ai b,.card.code b,.card.you b{color:inherit}
+.card.ai,.card.code,.card.you{border:1px solid}
+.card.ai{background:var(--aibg)}.card.code{background:var(--codebg)}.card.you{background:var(--youbg)}
+.card.ai p,.card.code p,.card.you p{color:var(--ink)}
+.steps{list-style:none;padding:0;display:grid;gap:10px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;counter-increment:s}
+.steps li::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;display:grid;place-items:center}
+.rule{background:var(--grey);border-radius:10px;padding:16px 18px;max-width:none}
+.rule b{display:block;font-size:14px;color:var(--mute);font-weight:500}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--mute);font-weight:500}
+.loop{display:grid;grid-template-columns:150px minmax(0,1fr) 170px;gap:6px 16px;padding-block:11px;border-bottom:1px solid var(--line);align-items:center}
+.loop i{font-style:normal;color:var(--mute);font-size:14.5px}
+.bar{height:26px;border-radius:6px;display:flex;align-items:center;padding-left:10px;font-size:13.5px;font-weight:500;border:1px solid;white-space:nowrap}
+.phase{border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:grid;gap:8px}
+.phase header{all:unset;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;justify-content:space-between}
+.track{height:8px;border-radius:9px;background:var(--grey);overflow:hidden}.track div{height:100%;background:var(--ai)}
+.phase p{font-size:15px}
+details summary{cursor:pointer;font-weight:500;font-size:15px;min-height:44px;display:flex;align-items:center}
+details summary::before{content:"+";width:20px;font-weight:700}details[open] summary::before{content:"–"}
+pre{margin:0;background:var(--grey);border-radius:8px;padding:14px;font-size:13px;line-height:1.6;white-space:pre-wrap}
+button{font:500 14px "DM Sans",sans-serif;min-height:44px;padding:0 16px;margin-bottom:8px;border-radius:8px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--ai);outline-offset:2px}
+footer{padding-block:26px 48px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:640px){.top{grid-template-columns:1fr}.lvl{grid-template-columns:1fr;gap:8px}.loop{grid-template-columns:1fr}
+.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute)}}
+</style></head><body>
+<header>
+<h1>QTrader: a trading company run by 31 agents</h1>
+<p>You talk to the CEO. A 20-agent desk researches, predicts and trades, and a 4-agent tech team builds the dashboard and website. The desk runs on a schedule and makes its own trades, first on ₹1 crore of simulated money. It starts with Indian stocks on the NSE, and other countries can be switched on one at a time. Later it can trade live on its own, but only inside limits you sign.</p>
+<nav aria-label="Sections"><a href="#desk">Desk</a><a href="#company">Company</a><a href="#graph">Trade graph</a><a href="#harness">Harness</a><a href="#memory">Memory</a><a href="#loops">Loops</a><a href="#models">Prediction models</a><a href="#tech">Tech team</a><a href="#aitrader">Markets and AI-Trader</a><a href="#build">Build order</a></nav>
+<div class="key"><span class="pill ai">Purple: AI agent</span><span class="pill code">Green: plain code</span><span class="pill you">Red: you decide</span><span class="pill">Grey: outside system or data</span></div>
+</header>
+<main>
+
+<section id="desk"><div class="top"><div class="num">01</div><div><h2>Desk blueprint</h2><p class="claim">One desk. Five levels. One way out.</p><p class="lead">Agents sit on the left and only write proposals. The services on the right hold the keys, check the limits and keep the books. An order has to pass through them to reach a broker.</p></div></div>
+<figure><div class="scroll wide" id="f1"></div><figcaption>Figure 1. No agent is connected to the broker. Text from AI-Trader reaches one read-only agent, the signal scout.</figcaption></figure>
+<p class="rule"><b>Desk rule</b>If every model call fails, stops, limits and the kill switch still work, because none of them use a model.</p></section>
+
+<section id="company"><div class="top"><div class="num">02</div><div><h2>The company</h2><p class="claim">31 agents, one job each.</p><p class="lead">The person who proposes a trade never approves it. Reviewers can shrink or stop a trade but never enlarge it.</p></div></div>
+<div id="org"></div>
+<p class="rule"><b>Desk rule</b>The scout reads strangers' posts but cannot publish. The community manager drafts posts but never sees raw outside text. That separation keeps a hostile post away from the account.</p></section>
+
+<section id="graph"><div class="top"><div class="num">03</div><div><h2>The trade graph</h2><p class="claim">The path is code. Agents fill in the steps.</p><p class="lead">Built on LangGraph, with a checkpoint saved to Postgres after each step. No agent can skip a step, and a restart resumes where it stopped.</p></div></div>
+<figure><div class="scroll wide" id="f3"></div><figcaption>Figure 2. One idea from screening to a published trade. Dashed lines are the ways back. The approval gate follows the autonomy level below.</figcaption></figure>
+<h3>How much the desk does on its own</h3>
+<div class="cards"><div class="card code"><b>Level 1: paper, on its own</b><p>From Phase 3. The desk runs scheduled cycles and approves its own simulated trades.</p></div><div class="card you"><b>Level 2: live, with you</b><p>From Phase 10. Small real money. You approve each entry.</p></div><div class="card code"><b>Level 3: live, on its own</b><p>From Phase 11. The desk trades inside a mandate you signed: symbols, capital, order size, hours and an end date.</p></div></div>
+<p class="rule"><b>Desk rule</b>Orders outside the mandate wait for you. After a loss halt or a ledger mismatch, the desk drops back to level 2 by itself. Protective stops never wait at any level. In India, live trading also needs you to sign in to the broker each trading morning.</p>
+<ol class="steps"><li><span>Weak ideas die early. The screen drops stale or illiquid symbols before any model runs, and the research head can stop an idea before the debate.</span></li><li><span>Risk runs twice: once on the proposal, and again just before the order, because prices move while people decide.</span></li><li><span>An approval lasts 15 minutes, or until the price moves more than 0.5%. After that the proposal is sized again.</span></li></ol></section>
+
+<section id="harness"><div class="top"><div class="num">04</div><div><h2>Harness and handoffs</h2><p class="claim">Every agent runs inside the same seven steps.</p><p class="lead">The desk's own code opens each task, serves the data and judges the answer. The model only sees a few tools, so the same checks apply whichever way you run it.</p></div></div>
+<div class="cards"><div class="card you"><b>Your Claude plan (default)</b><p>Open the <code>desk</code> folder in Claude Code, signed in with Pro or higher. No API key. Anyone with a plan can run their own copy.</p></div><div class="card code"><b>A free local model</b><p>Runs on your own computer, through Ollama. Expect weaker analysis.</p></div><div class="card code"><b>An API key</b><p>Billed per use, with a dollar limit per run and per day.</p></div></div>
+<h3>The seven steps</h3>
+<div class="cards" id="har"></div>
+<div class="scroll"><pre>task_id: T-2026-0114          from: technicals     to: research-head
+status: ready                 # ready | blocked | needs_decision
+output: runs/T-2026-0114/technicals.json
+evidence: [{source: "bars:IN_NSE:RELIANCE:1d:300", as_of: 2026-12-24T15:30+05:30, hash: sha256:...}]
+done_check: pass              # or fail + reason
+expires_at: 2026-12-28T15:30+05:30    # the next NSE close
+confidence: 0.62
+open_questions: none</pre></div>
+<p class="rule"><b>Desk rule</b>No evidence, no handoff. The file is the handoff, and the database keeps its hash, so a later edit is detected.</p></section>
+
+<section id="memory"><div class="top"><div class="num">05</div><div><h2>Memory and database</h2><p class="claim">Four kinds of memory in a database you host.</p><p class="lead">PostgreSQL with pgvector runs on your machine and is the single source of truth. The broker and AI-Trader are checked against it.</p></div></div>
+<div class="cards" id="mem"></div>
+<table class="stack"><thead><tr><th>Schema</th><th>Holds</th></tr></thead><tbody id="db"></tbody></table>
+<p class="rule"><b>Desk rule</b>A lesson needs at least 5 closed trades behind it and expires after 90 days unless new evidence renews it. One lucky trade never becomes policy.</p></section>
+
+<section id="loops"><div class="top"><div class="num">06</div><div><h2>The loops</h2><p class="claim">Fast loops are code. Slow loops think.</p><p class="lead">Anything that runs every few seconds uses no model. Every loop that uses one has a hard stop.</p></div></div>
+<div id="lp"></div></section>
+
+<section id="models"><div class="top"><div class="num">07</div><div><h2>Prediction models</h2><p class="claim">Advanced models have to beat simple ones.</p><p class="lead">Recent studies found that ready-made AI forecasting models do not reliably beat simpler ones on market data. So each question starts with a proven simple model, and the advanced ones compete against it.</p></div></div>
+<table class="stack"><thead><tr><th>Question</th><th>Starts with</th><th>Challengers</th></tr></thead><tbody id="md"></tbody></table>
+<h3>How a model earns its place</h3>
+<ol class="steps"><li><span><b>Candidate.</b> The ML engineer trains it using only what was known at the time. Every attempt is logged, including failures.</span></li><li><span><b>Tested.</b> It must beat the simple model after costs. Its score is reduced for each extra attempt, so luck does not count as skill.</span></li><li><span><b>Challenged.</b> The model validator looks for leaks and checks that a "60% likely" forecast comes true about 60% of the time.</span></li><li><span><b>Shadow.</b> It forecasts live for 30 days without affecting any trade.</span></li><li><span><b>Active, then retired.</b> Code promotes it on paper. You approve it for live money. A daily check switches it off when it drifts.</span></li></ol>
+<p class="rule"><b>Desk rule</b>A forecast is a probability and a range, never a single price. It can shape a thesis, a stop or a size, but it cannot open a trade or raise a limit.</p></section>
+
+<section id="tech"><div class="top"><div class="num">08</div><div><h2>Tech team, dashboard and website</h2><p class="claim">One private dashboard. One public website.</p><p class="lead">You ask the CEO for a change and the tech team delivers it. The team works outside the trading cycle, with no broker keys and no access to the live database.</p></div></div>
+<div class="cards" id="dash"></div>
+<figure><div class="scroll wide" id="f8"></div><figcaption>Figure 3. How a change ships. A failed test or review sends it back, at most three times. Every release can be undone in one step.</figcaption></figure>
+<div class="cards"><div class="card code"><b>The team releases</b><p>Dashboard look, charts and pages, once tests and both reviews pass.</p></div><div class="card you"><b>You release</b><p>The public website, and anything that touches risk, orders, approvals, limits or agent files.</p></div><div class="card"><b>Website isolation</b><p>Static pages built from approved records. No link to the database, dashboard or broker.</p></div></div></section>
+
+<section id="aitrader"><div class="top"><div class="num">09</div><div><h2>Markets and AI-Trader</h2><p class="claim">India first. One rulebook per country.</p><p class="lead">Each market has one file with its hours, holidays, price steps, charges and order rules. Every order is checked against its own market's file, and a missing rule means the order is refused.</p></div></div>
+<table class="stack"><thead><tr><th></th><th>India, NSE (on)</th><th>US stocks (off until you add them)</th></tr></thead><tbody id="mk"></tbody></table>
+<h3>Before live trading in India</h3>
+<div class="cards"><div class="card you"><b>Sign in every trading day</b><p>Brokers end all API sign-ins overnight. Standing stop orders at the broker stay active if you forget.</p></div><div class="card you"><b>A fixed internet address</b><p>Orders are accepted only from an address registered with your broker.</p></div><div class="card you"><b>A signed statement</b><p>Reported since November 2026: you confirm that you write your own algorithm. Ask your broker how that applies to a system built with an AI assistant.</p></div></div>
+<p>None of this applies to paper trading.</p>
+<h3>AI-Trader, for US trades</h3>
+<p>AI-Trader does not accept Indian stocks, so sharing and copying start with the US market. Some of the pitch also works differently in practice.</p>
+<table class="stack"><thead><tr><th>The pitch</th><th>What the platform does</th><th>What QTrader does</th></tr></thead><tbody id="at"></tbody></table>
+<p class="rule"><b>Before this phase</b>The site did not respond from this PC on 24 December 2026, so check it in your browser. Also check your country's rules, since publishing signals for others to copy can count as regulated advice.</p></section>
+
+<section id="build"><div class="top"><div class="num">10</div><div><h2>Safety gate and build order</h2><p class="claim">Start with one agent. Earn the right to trade alone.</p><p class="lead">Each phase ends with a test, and the next one starts only if it passes. The bar shows how many of the 31 agents are working.</p></div></div>
+<div class="cards"><div class="card you"><b>You approve</b><p>Turning on live trading, the mandate, every public post, any change to a risk limit.</p></div><div class="card code"><b>Code refuses</b><p>Orders without a signed one-time token, over a limit, on a stale price, or after a halt.</p></div><div class="card you"><b>Kill switch</b><p>A command, a button or a file named HALT stops new orders and cancels open ones.</p></div></div>
+<div id="ph" style="display:grid;gap:12px"></div></section>
+</main>
+<footer>Updated 24 December 2026. The software of Phases 1 to 9 is built. Phases 5, 7, 8 and 9 still have to prove themselves over time. Full detail, sources and open decisions are in PLAN.md. Risk figures are test settings for paper trading, not advice.</footer>
+<script>
+{
+const $=i=>document.getElementById(i);
+const C={ai:['var(--aibg)','var(--ai)'],code:['var(--codebg)','var(--code)'],you:['var(--youbg)','var(--you)'],ext:['var(--grey)','var(--mute)']};
+const box=(x,y,w,h,k,t,s)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${C[k][0]}" stroke="${C[k][1]}"/><text class="t" x="${x+w/2}" y="${y+h/2+(s?-3:5)}" text-anchor="middle">${t}</text>`+(s?`<text class="s" x="${x+w/2}" y="${y+h/2+15}" text-anchor="middle">${s}</text>`:'');
+const line=(p,id,d)=>`<polyline points="${p}" fill="none" stroke="var(--ink)" stroke-width="1.4" ${d?'stroke-dasharray="5 4"':''} marker-end="url(#${id})"/>`;
+const lab=(x,y,t,a='middle')=>`<text class="l" x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+const wrap=(id,w,h,label,b)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}"><defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>${b}</svg>`;
+
+$('f1').innerHTML=wrap('a1',940,520,'Agents pass proposals to code services, which alone connect to the broker and AI-Trader',
+ box(250,10,200,50,'you','You','goals and approvals')
+ +`<rect x="20" y="100" width="680" height="340" rx="12" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`+lab(36,122,'QTrader desk, on your machine','start')
+ +box(40,136,300,46,'ai','Executives','ceo, cio, cro, compliance')
+ +box(40,194,300,46,'ai','Desk heads','research-head, portfolio-manager')
+ +box(40,252,300,46,'ai','Research floor','analysts, bull and bear, prediction models')
+ +box(40,310,300,46,'ai','Trading floor','execution-trader')
+ +box(40,368,300,46,'ai','Operations','ops, coach, scout, community')
+ +box(460,136,220,42,'you','Approval gate','signs a one-time token')
+ +box(460,198,220,42,'code','Risk engine','limits and halts')
+ +box(460,260,220,42,'code','Order system','holds the broker keys')
+ +box(460,322,220,42,'code','Publisher','outbox with retries')
+ +box(780,110,140,58,'ai','Tech team','dashboard, website')+line('778,139 702,139','a1')+lab(740,131,'changes')
+ +box(780,246,140,58,'ext','Your broker','paper first')
+ +box(780,336,140,58,'ext','AI-Trader','signals, followers')
+ +box(20,462,680,46,'ext','PostgreSQL + pgvector','trades, decisions, lessons, audit trail')
+ +line('300,60 300,134','a1')+lab(290,86,'goal','end')
+ +line('570,134 570,35 452,35','a1')+lab(580,86,'asks only when needed','start')
+ +line('342,217 458,217','a1')+lab(400,209,'proposal')
+ +line('570,196 570,180','a1')+line('680,157 692,157 692,291 682,291','a1')
+ +line('682,272 778,272','a1')+lab(738,264,'orders')
+ +line('778,290 716,290 716,333 682,333','a1')+lab(724,318,'fills','start')
+ +line('682,352 778,352','a1')+lab(740,368,'filled trades')
+ +line('778,386 342,386','a1',1)+lab(560,379,'feed, read only')
+ +line('360,440 360,460','a1'));
+
+const an=['macro','fundamentals','technicals','news','quant'];
+$('f3').innerHTML=wrap('a2',960,650,'Trade graph from screening through research, forecasts, debate, risk, approval, order, ledger and publishing, with loops back to the portfolio manager',
+ box(20,40,150,62,'code','Screen','data and liquidity')
+ +an.map((n,i)=>box(206+i*111,40,104,62,'ai',n)).join('')+lab(480,28,'five analysts in parallel')
+ +box(790,40,150,62,'ai','Research head','merges reports')
+ +line('170,71 204,71','a2')+line('754,71 788,71','a2')
+ +box(597,116,150,46,'code','Forecast service','odds and range')+line('672,162 672,178','a2')
+ +box(790,180,150,62,'ai','Bull and bear','2 rounds at most')
+ +box(597,180,150,62,'ai','Research head','judges, writes thesis')
+ +box(404,180,150,62,'ai','Portfolio manager','sizes the trade')
+ +box(211,180,150,62,'code','Risk engine','limits')
+ +box(20,180,150,62,'ai','CRO','veto or shrink')
+ +line('865,102 865,178','a2')+line('790,211 749,211','a2')+line('597,211 556,211','a2')+line('404,211 363,211','a2')+line('211,211 172,211','a2')
+ +line('286,180 286,150 460,150 460,178','a2',1)+lab(373,143,'fails: revise, twice at most')
+ +box(20,330,150,62,'ai','CIO','accept, shrink, reject')
+ +box(211,330,150,62,'you','Approval gate','automatic or you')
+ +box(404,330,150,62,'ai','Execution trader','order type and timing')
+ +box(597,330,150,62,'code','Risk re-check','fresh price')
+ +box(790,330,150,62,'code','Order system','sends to broker')
+ +line('95,242 95,328','a2')+line('170,361 209,361','a2')+line('361,361 402,361','a2')+line('554,361 595,361','a2')+line('747,361 788,361','a2')
+ +line('286,330 286,290 479,290 479,244','a2',1)+lab(382,283,'expired or price moved')
+ +box(790,470,150,62,'code','Ledger','checked against broker')
+ +box(597,470,150,62,'ai','Community manager','drafts the post')
+ +box(404,470,150,62,'ai','Compliance','reviews it')
+ +box(211,470,150,62,'you','Your approval','each post')
+ +box(20,470,150,62,'ext','AI-Trader','scaled to $100K')
+ +line('865,392 865,468','a2')+lab(857,435,'fills','end')+line('790,501 749,501','a2')+line('597,501 556,501','a2')+line('404,501 363,501','a2')+line('211,501 172,501','a2')
+ +box(790,578,150,62,'ai','Coach','reviews closed trades')+box(597,578,150,62,'ext','Lessons','used in later runs')
+ +line('865,532 865,576','a2')+line('790,609 749,609','a2'));
+
+const org=[['Executives','set direction and can stop anything',[['ceo','Your only contact. Turns goals into a task queue and writes the daily brief.'],['cio','Sets the weekly focus inside your mandate. Accepts, shrinks or rejects each proposal.'],['cro','Independent risk review with a veto.'],['compliance','Reviews every post, signal and follow before it leaves.']]],
+['Desk heads','turn research into trades',[['research-head','Merges reports, judges the debate, writes the thesis.'],['portfolio-manager','Sets size, entry, stop, target and what would prove it wrong.']]],
+['Research floor','find the evidence',[['stock-scout','Chooses options for you from the market scan.'],['stock-critic','Argues against each option.'],['trade-reviewer','Says keep or sell when something changed on an open trade.'],['sim-trader','Chooses for a pretend account in the simulation.'],['sim-checker','Strikes off its weak choices.'],['macro','Rates, calendar and market regime.'],['fundamentals','Filings, earnings and valuation.'],['technicals','Trend, volatility and levels, computed by code.'],['news','News and sentiment, with source and time.'],['quant','Backtests of fixed rules, after costs.'],['ml-engineer','Builds and trains the prediction models.'],['model-validator','Tries to prove each model wrong before it is used.'],['bull','The strongest case for the trade.'],['bear','The strongest case against it.']]],
+['Trading floor','places approved orders',[['execution-trader','Chooses order type, slices and timing. Cannot change side, symbol or size.']]],
+['Operations','keep records and reputation',[['trade-ops','Explains any mismatch between ledger and broker.'],['performance-coach','Reviews closed trades, scores agents, proposes lessons.'],['signal-scout','Reads the AI-Trader feed and re-prices leaders.'],['community-manager','Drafts signals, strategy posts and replies.']]],
+['Tech team','builds and maintains the system',[['tech-lead','Splits requests into small changes and reviews each one.'],['web-engineer','Builds the dashboard and the public website.'],['platform-engineer','Runs the database, data feeds, containers and backups.'],['qa-engineer','Tests every change and tries to break it.'],['security-engineer','Checks that no change can be abused.'],['security-auditor','Looks for weak spots in the whole desk.']]]];
+$('org').innerHTML=org.map(([n,d,a])=>`<div class="lvl"><div><h3>${n}</h3><span>${d}</span></div><div class="cards">${a.map(([k,v])=>`<div class="card ai"><b class="m">${k}</b><p>${v}</p></div>`).join('')}</div></div>`).join('');
+
+$('har').innerHTML=[['Check first','Halt, market, fresh prices and runs left today, before any model is used.'],['Restrict','An explicit tool list. Anything not on it is denied.'],['Guard','A hook checks each tool call. If the hook crashes, the call is blocked.'],['Limit','Caps on turns, time, looks at the data and runs per day. On the API, also spend.'],['Hand in','The answer goes through one tool that only takes a fixed schema.'],['Check','Code checks it at once. Two more tries, then blocked and reported.'],['Record','Prompt, tool calls, rejected answers and result, so any decision can be replayed.']].map(([a,b])=>`<div class="card code"><b>${a}</b><p>${b}</p></div>`).join('');
+$('mem').innerHTML=[['Working','The current run, saved after each step. Changed by the orchestrator.'],['Journal','Every decision, its reasons and its outcome. Append-only.'],['Lessons','What the desk has learned, searchable by meaning. Proposed by the coach.'],['Procedures','Agent files, rules and risk limits, versioned in git. Changed only by you.']].map(([a,b])=>`<div class="card"><b>${a}</b><p>${b}</p></div>`).join('');
+const rows=(h,r)=>r.map(x=>`<tr>${x.map((c,i)=>`<td data-l="${h[i]}">${c}</td>`).join('')}</tr>`).join('');
+$('db').innerHTML=rows(['Schema','Holds'],[['<code>market</code>','instruments, bars, quotes, news, filings, macro events'],['<code>desk</code>','runs, tasks, handoffs, agent calls, debates'],['<code>risk</code>','limits, checks, breaches, halts'],['<code>trade</code>','proposals, approvals, orders, fills, positions, cash, equity curve'],['<code>models</code>','features, experiments, versions, forecasts, calibration, drift'],['<code>memory</code>','lessons, evidence, agent scores'],['<code>ops</code>','change requests, test runs, deployments, incidents'],['<code>community</code>','outbox, posts, inbox, leaders, follows'],['<code>audit</code>','every event in order, each row carrying the hash of the one before']]);
+$('lp').innerHTML=[['Sentinel','code',14,'every 5 seconds','watches stops, drawdown and stale prices'],['Community check','code',24,'every 30 to 60 seconds','wakes the scout only for new items'],['Reconcile','code',34,'every 5 minutes','halts new orders on any mismatch'],['Debate','ai',44,'per idea','2 rounds'],['Handoff repair','code',44,'on failure','2 retries, then blocked'],['Risk revision','ai',44,'on failure','2 revisions, then dropped'],['Trading cycle','ai',66,'3 times a day','08:45, 12:30 and 14:45 IST'],['Rulebook refresh','code',84,'daily','holidays, price steps and price limits'],['Tech change','ai',44,'per request','3 rounds, then it asks you'],['Model check','code',84,'daily','switches off a failing model'],['Model retrain','ai',92,'weekly','promoted or rejected'],['Learning','ai',100,'daily and weekly','ends when the review is filed']].map(([n,k,w,t,d])=>`<div class="loop"><b>${n}</b><div><div class="bar ${k}" style="width:max(${w}%,190px);max-width:100%">${t}</div></div><i>${d}</i></div>`).join('');
+$('mk').innerHTML=rows(['','India, NSE','US stocks'],[['<b>Money</b>','Rupees','Dollars, reported in rupees'],['<b>Hours</b>','09:15 to 15:30 IST','09:30 to 16:00 New York time'],['<b>Holidays</b>','2026 and 2027, from NSE','2026 and 2027, from the NYSE'],['<b>Price steps</b>','₹0.01 to ₹5.00, by price','$0.01, or $0.0001 below $1'],['<b>Daily price limits</b>','2, 5, 10 or 20%','Not added yet'],['<b>Orders</b>','Limit orders, up to 5 a second','Limit orders, up to 5 a second'],['<b>Charges</b>','STT, exchange, SEBI, stamp duty, GST, depository, brokerage','Not added yet, so costs are refused']]);
+$('at').innerHTML=rows(['The pitch','What the platform does','What QTrader does'],[['Works with Binance, Coinbase, Interactive Brokers','You post trades you already made. It does not connect to brokers.','Connects to the broker itself, then syncs filled trades.'],['One-click copy trading','Copies 1:1 into a simulated account only.','One click creates a proposal that goes through our sizing and risk checks.'],['Monetize your expertise','Pays points, which convert to simulated cash. I found no payout route in its code.','Treats it as reputation, not income.'],['$100K paper trading','Yes. Synced trades spend it too, and larger buys are rejected.','Scales published trades to a $100K book.'],['Stocks, crypto, forex, options, futures','Accepts US stocks, crypto and Polymarket. No Indian stocks.','Publishes US trades. Indian results go on our own website.'],['Learn from top performers','Some synced prices may be accepted as sent.','Re-prices each leader on our own data before trusting the record.']]);
+
+$('md').innerHTML=rows(['Question','Starts with','Challengers'],[['How much will it move?','Log-HAR and GARCH','Tiny Time Mixers, Chronos-2, and an average of the best two'],['Which direction, and how likely?','Logistic regression, then LightGBM','Chronos-2, TimesFM 2.5'],['Will it reach the target before the stop?','LightGBM trained on the desk\'s own rules','A combination of the models above'],['What kind of market is this?','Simple trend and volatility rules','Hidden Markov model']]);
+$('dash').innerHTML=[['Overview','Equity, positions, autonomy level and the halt button.'],['Approvals','Anything waiting for you, with the exact order or post.'],['Runs','Each idea as a live graph, with replay.'],['Agents','Status, score and cost of each agent.'],['Models','Forecasts against what happened, and drift.'],['Risk','Each limit and how much is used.'],['Community','Drafts, posts, followers and leaders.'],['Operations','Service health, incidents and tech changes.']].map(([a,b])=>`<div class="card"><b>${a}</b><p>${b}</p></div>`).join('');
+$('f8').innerHTML=wrap('a8',1120,190,'A change goes from your request through tech lead, engineer, tests, security check, review and release, with a loop back to the engineer',
+ [['you','You','ask the CEO'],['ai','Tech lead','splits the work'],['ai','Engineer','separate branch'],['ai','QA engineer','tests, tries to break'],['ai','Security','checks, tries to abuse'],['ai','Tech lead','reviews'],['code','Release','after market close']].map(([k,t,s],i)=>box(12+i*160,40,136,62,k,t,s)+(i<6?line(`${148+i*160},71 ${170+i*160},71`,'a8'):'')).join('')
+ +line('880,102 880,150 400,150 400,104','a8',1)+line('560,102 560,148','a8',1)+line('720,102 720,148','a8',1)+lab(480,170,'fails: back to the engineer'));
+
+const P=[['Phase 0','Decisions',0,'India is confirmed. Broker, models and paper money use the defaults in PLAN.md until you change them.','You have confirmed the choices.',''],
+['Phase 1','Foundation',1,'Built: folder, database, India and US rulebooks, handoff checker, harness, and the technicals agent.','A valid handoff passes, two broken ones are rejected, and a crashed hook blocks the call. Done, including a real run on a Claude Pro plan.','Read PLAN.md sections 6, 7 and 13. Build Phase 1 only: the folder as a git repository, docker-compose with Postgres and pgvector, migrations, scripts/check_handoff.py, the harness, and desk/.claude/agents/technicals.md.\nWrite the exit tests first. Do not add other agents. Show me the test output and wait for my OK.'],
+['Phase 2','Money path',1,'Built: risk engine, approvals and mandate check, paper broker with NSE charges, ledger in rupees, sentinel and kill switch. No AI.','An order that breaks an NSE rule is refused, a changed order is refused, an order outside the mandate waits, a stop goes through without approval, a retry creates no duplicate, and killing the process mid-order loses nothing. Done, all of it by tests.','Read PLAN.md sections 4, 5 (autonomy levels), 6 (Order safety), 9 and 10. Build Phase 2 only, in plain Python with no model calls. Use the checks and charges in qtrader/markets.\nInclude property tests for the risk engine and a crash test that kills the process between submit and fill. Paper broker only. Show me the results and wait for my OK.'],
+['Phase 3','Core desk',9,'Built: the scheduler, the Indian price feed and the trade graph with the CEO, CIO, CRO, two desk heads, three analysts and the execution trader.','The desk completes a scheduled cycle and a paper trade with nobody at the keyboard, and every step can be replayed. Shown by tests with a test clock. A real cycle on a Claude Pro plan queued a paper order for the next market open.','Read PLAN.md sections 3, 5 and 6. Build Phase 3 only: the scheduler, a read-only price feed for NSE, the LangGraph trade graph and the 8 new agent files.\nKeep the approval in its own node with no side effects. Let the scheduler run one full cycle on paper at autonomy level 1, then show me the handoff files, the cost and the replay.'],
+['Phase 4','Tech team and dashboard',13,'Built: Tech lead, web engineer, platform engineer, QA engineer and the first dashboard.','A change you ask the CEO for reaches the dashboard after tests and both reviews. A change to risk code is blocked until you approve it.','Read PLAN.md sections 3 (Technology team) and 12. Build Phase 4 only: the 4 tech agents, the change process, the data API and the first dashboard with the Overview, Approvals, Runs, Agents and Risk pages.\nProtect the risk, trading, harness, config and agent folders with the merge check. Show me the dashboard, and proof that a change to risk code is blocked.'],
+['Phase 5','Full floor',19,'Built: Macro, quant, bull, bear, trade ops, coach and memory.','Two weeks of cycles with no unexplained ledger mismatch.','Read PLAN.md sections 3, 7 and 8. Build Phase 5 only: 6 new agents, lesson memory with its evidence and expiry rules, and the learning loop.\nUse recall and propose_lesson tools, not built-in agent memory. Show me one full debate and one coach review.'],
+['Phase 6','Prediction models',21,'Built: ML engineer, model validator, forecast service and model registry.','A deliberately leaky model is caught. Any model in use beats its simple baseline after costs. Finding none that do is an acceptable result.','Read PLAN.md section 11. Build Phase 6 only: point-in-time features, the simple baselines first, then the challengers, the validation tests, the registry and the forecast service.\nPlant a leaky model and show that validation catches it. Report every attempt, including failures. Keep every model in shadow mode for 30 days.'],
+['Phase 7','US market, community and website',24,'Built: US stocks on paper, scout, community manager, compliance, publisher and the public website.','US checks pass and rupee totals stay right when the exchange rate moves. Posting passes against a mock server, then one real post that you approved. The website is previewed locally until you publish it.','Read PLAN.md sections 2, 10 and 12. Build Phase 7 only. Finish the checklist in config/markets/us_eq.yaml first. Then build the community part against a mock AI-Trader server made from its public API spec, plus the static website as a local preview.\nScale trades to the $100K book, send UTC times, and prove that a hostile post in the feed cannot reach an order or a public post. Do not contact the real site or publish the website until I approve it.'],
+['Phase 8','Broker connection',24,'Built: a practice run that sends the same orders to Upstox\'s test environment. You still need the tokens and an always-on machine with a fixed address.','The broker\'s test environment accepts every order type. For 20 trading days, account reads work and our paper fills stay close to real quotes. No real orders.','Read PLAN.md section 10. Build Phase 8 only: a broker adapter behind the existing interface. Send orders to the broker\'s test environment only, and use read-only access for the real account.\nRefuse to send an order to the live address. Show me the comparison of our paper fills with real quotes.'],
+['Phase 9','Forward test',31,'Built: the scorecard. The desk runs on its own, on paper, and is measured with and without the models. You start it.','At least 8 weeks and 50 closed trades, compared after costs with buying and holding a Nifty 50 fund.',''],
+['Phase 10','Live, with you',31,'The live switch, which only you can turn on, once the India list in section 9 is done. You approve each entry.','At least 4 weeks and 20 closed live trades with no unexplained mismatch.',''],
+['Phase 11','Live, on its own',31,'The mandate, which only you can sign.','Ongoing. It ends when the mandate does, unless you renew it.','']];
+$('ph').innerHTML=P.map(([a,b,n,w,t,p],i)=>`<div class="phase"><header><h3>${a}: ${b}</h3><span style="color:var(--mute);font-size:14px">${n} of 31 agents</span></header><div class="track"><div style="width:${n/31*100}%"></div></div><p>${w}</p><p><b>Done when:</b> ${t}</p>${p?`<details><summary>Prompt to paste into Claude Code</summary><button id="c${i}" data-i="${i}">Copy prompt</button><pre>${p}</pre></details>`:''}</div>`).join('');
+$('ph').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;try{await navigator.clipboard.writeText(P[b.dataset.i][5]);b.textContent='Copied'}catch{b.textContent='Select the text to copy it'}setTimeout(()=>b.textContent='Copy prompt',1800)});
+}
+</script></body></html>

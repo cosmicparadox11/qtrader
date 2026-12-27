@@ -1,0 +1,9 @@
+# The practice run with Upstox, before any real money. The desk trades on paper as usual, and beside that it
+# sends the same orders to Upstox's test environment. No real order can come from this.
+# Source: https://upstox.com/developer/api-documentation/sandbox, read on 24 December 2026.
+trading_days: 20                 # good days needed
+least_minutes_pct: "90"          # of a day's trading minutes, with fresh live prices
+least_fills: 10                  # paper fills in real stocks, compared with the market's own prices
+least_true_fills_pct: "95"       # of them, at a price the market really traded at in that minute
+price_tolerance_pct: "0.1"
+most_of_volume_pct: "10"         # of what the whole market traded in that minute. More is not believable

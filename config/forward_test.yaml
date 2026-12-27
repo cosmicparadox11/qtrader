@@ -1,0 +1,7 @@
+# The forward test: the desk trades on paper by itself and is compared with simply holding the market.
+# These numbers are fixed at the moment the test starts, so changing them later does not change a running test.
+weeks: 8
+closed_trades: 50
+fund: NIFTYBEES          # Nippon India ETF Nifty 50 BeES, on NSE. It aims at the return of the Nifty 50 with
+                         # dividends. https://zerodha.com/markets/etf/NSE/NIFTYBEES/, read on 24 December 2026
+least_in_each_group: 10  # trades with and without the models, before the two are compared

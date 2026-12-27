@@ -1,0 +1,97 @@
+# India, NSE cash market (equity shares). The desk's home market.
+code: IN_NSE
+name: NSE India
+country: IN
+enabled: true
+currency: INR
+timezone: Asia/Kolkata
+settlement_days: 1
+verified_on: 2026-12-24
+sources:
+  - NSE/CMTR/78111 (holidays 2027), NSE/FAOP/71777 (holidays 2026)
+  - https://www.nseindia.com/market-data/market-timings
+  - https://www.icicidirect.com/ilearn/futures-and-options/articles/new-market-timings-closing-auction-session-december-2026
+  - NSE/CMTR/67133 (tick sizes)
+  - NSE/INVG/67858 (retail algo rules)
+  - https://zerodha.com/charges/
+
+sessions:
+  pre_open: {start: "09:00", end: "09:08"}
+  regular: {start: "09:15", end: "15:30"}
+  # Since 7 December 2026. Only for stocks that also have futures and options.
+  # It can close at random from 15:38, so do not rely on the last two minutes.
+  closing_auction: {start: "15:30", end: "15:38"}
+  post_close: {start: "15:40", end: "16:00"}
+
+holidays:
+  2026:
+    - {day: 2026-01-15, name: Maharashtra municipal elections}   # added at a few days' notice, NSE/CMTR/72260
+    - {day: 2026-01-26, name: Republic Day}
+    - {day: 2026-03-03, name: Holi}
+    - {day: 2026-03-26, name: Shri Ram Navami}
+    - {day: 2026-03-31, name: Shri Mahavir Jayanti}
+    - {day: 2026-04-03, name: Good Friday}
+    - {day: 2026-04-14, name: Dr. Baba Saheb Ambedkar Jayanti}
+    - {day: 2026-05-01, name: Maharashtra Day}
+    - {day: 2026-05-28, name: Bakri Id}
+    - {day: 2026-06-26, name: Muharram}
+    - {day: 2026-09-14, name: Ganesh Chaturthi}
+    - {day: 2026-10-02, name: Mahatma Gandhi Jayanti}
+    - {day: 2026-10-20, name: Dussehra}
+    - {day: 2026-11-10, name: Diwali Balipratipada}
+    - {day: 2026-11-24, name: Guru Nanak Jayanti}
+    - {day: 2026-12-25, name: Christmas}
+  2027:
+    - {day: 2027-01-26, name: Republic Day}
+    - {day: 2027-03-10, name: Id-Ul-Fitr}
+    - {day: 2027-03-22, name: Holi}
+    - {day: 2027-03-26, name: Good Friday}
+    - {day: 2027-04-14, name: Dr. Baba Saheb Ambedkar Jayanti}
+    - {day: 2027-04-15, name: Shri Ram Navami}
+    - {day: 2027-04-19, name: Shri Mahavir Jayanti}
+    - {day: 2027-05-17, name: Bakri Id}
+    - {day: 2027-06-16, name: Muharram}
+    - {day: 2027-10-29, name: Diwali Laxmi Pujan}
+
+special_sessions:
+  # NSE has not announced the hours yet, so the desk treats the day as closed until they are added.
+  - {day: 2027-10-29, name: Muhurat trading}
+
+# By the stock's last close of the previous month. Exchange traded funds have their own tick sizes.
+# The exchange's daily security file is the final word. Store its value on the instrument.
+tick_slabs:
+  - {limit: "250", inclusive: false, tick: "0.01"}
+  - {limit: "1000", tick: "0.05"}
+  - {limit: "5000", tick: "0.10"}
+  - {limit: "10000", tick: "0.50"}
+  - {limit: "20000", tick: "1.00"}
+  - {tick: "5.00"}
+
+order_rules:
+  allowed_series: [EQ]            # leaves out trade-to-trade (BE) and other restricted series
+  price_band_required: true       # 2, 5, 10 or 20 percent. Stocks with futures use a 10 percent operating range
+  short_selling: [intraday]       # shares sold for delivery must already be held
+  order_types: [limit]            # brokers report that market orders are not allowed from algos
+  max_orders_per_second: 5        # the exchange's limit is 10 without registering the algo. We stay well below it
+  static_ip_required: true
+  daily_login_required: true
+
+costs:
+  # Brokerage and the depository fee are Zerodha's prices. Change them for another broker.
+  service_tax_pct: "18"           # GST
+  service_tax_on: [brokerage, exchange, regulator]
+  products:
+    delivery:
+      brokerage_pct: "0"
+      depository_fee: "15.34"     # per stock sold per day, GST included
+      transaction_tax_pct: {buy: "0.1", sell: "0.1"}            # STT
+      exchange_pct: {buy: "0.00307", sell: "0.00307"}
+      regulator_pct: {buy: "0.0001", sell: "0.0001"}            # SEBI, 10 rupees per crore
+      stamp_duty_pct: {buy: "0.015"}
+    intraday:
+      brokerage_pct: "0.03"
+      brokerage_cap: "20"
+      transaction_tax_pct: {sell: "0.025"}
+      exchange_pct: {buy: "0.00307", sell: "0.00307"}
+      regulator_pct: {buy: "0.0001", sell: "0.0001"}
+      stamp_duty_pct: {buy: "0.003"}

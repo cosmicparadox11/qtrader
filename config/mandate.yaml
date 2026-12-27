@@ -1,0 +1,9 @@
+# What the desk may do without asking you. Only you change this file. An order outside it waits for you.
+mode: paper                          # the only mode there is. Nothing in this version can reach a real broker
+ask_me_first: false                  # true makes every new trade wait for you
+markets: [IN_NSE]
+symbols: any                         # or a list, such as [RELIANCE, TCS]
+max_order_value: "1000000"           # in the desk's home currency
+max_capital: "10000000"              # the most that may be invested at once
+max_trades_per_day: 5
+valid_until: 2027-01-23              # after this day every new trade waits for you

@@ -1,0 +1,78 @@
+# Who works here, who reports to whom, and what each of them may see on the website.
+# Only you edit this file. The code refuses to start if an agent is missing here.
+#
+# Rank follows from the chart: you are 1, the CEO is 2, whoever reports to the CEO is 3, team leads are 4 and
+# everyone else is 5. A boss may open whatever anybody below them may open, so a page lists only those who
+# need it for their own work. `x/*` means x and everyone below x.
+
+collect_every_minutes: 5     # how often reports are collected, while the dashboard runs
+pass_days: 30                # a pass you give to somebody else lasts this long at most
+signed_in_hours: 24          # then the link from the terminal is needed again
+audit_after_days: 30         # the security team asks for a new audit after this
+
+departments:
+  top: The top
+  investment: Investment
+  risk: Risk
+  compliance: Compliance and community
+  technology: Technology and security
+  operations: Operations
+  learning: Learning
+
+staff:
+  ceo:                {boss: you,               department: top,        title: Chief executive}
+  cio:                {boss: ceo,               department: investment, title: Chief investment officer}
+  research-head:      {boss: cio,               department: investment, title: Head of research}
+  macro:              {boss: research-head,     department: investment, title: Economy analyst}
+  fundamentals:       {boss: research-head,     department: investment, title: Company figures analyst}
+  technicals:         {boss: research-head,     department: investment, title: Chart analyst}
+  news:               {boss: research-head,     department: investment, title: News analyst}
+  quant:              {boss: research-head,     department: investment, title: Numbers analyst}
+  bull:               {boss: research-head,     department: investment, title: Argues for a purchase}
+  bear:               {boss: research-head,     department: investment, title: Argues against it}
+  stock-scout:        {boss: research-head,     department: investment, title: Finds stocks to choose from}
+  stock-critic:       {boss: research-head,     department: investment, title: Strikes weak stocks off}
+  ml-engineer:        {boss: research-head,     department: investment, title: Builds prediction models}
+  portfolio-manager:  {boss: cio,               department: investment, title: Decides on trades}
+  sim-trader:         {boss: portfolio-manager, department: investment, title: Trades the simulation}
+  trade-reviewer:     {boss: portfolio-manager, department: investment, title: Looks again at open trades}
+  execution-trader:   {boss: portfolio-manager, department: investment, title: Plans the order}
+  cro:                {boss: ceo,               department: risk,       title: Chief risk officer}
+  model-validator:    {boss: cro,               department: risk,       title: Examines prediction models}
+  sim-checker:        {boss: cro,               department: risk,       title: Checks the simulation}
+  compliance:         {boss: ceo,               department: compliance, title: Head of compliance}
+  signal-scout:       {boss: compliance,        department: compliance, title: Reads what others trade}
+  community-manager:  {boss: compliance,        department: compliance, title: Drafts posts}
+  tech-lead:          {boss: ceo,               department: technology, title: Head of technology}
+  web-engineer:       {boss: tech-lead,         department: technology, title: Builds the pages}
+  platform-engineer:  {boss: tech-lead,         department: technology, title: Builds the desk's code}
+  qa-engineer:        {boss: tech-lead,         department: technology, title: Tests every change}
+  security-engineer:  {boss: tech-lead,         department: technology, title: Guards every change}
+  security-auditor:   {boss: tech-lead,         department: technology, title: Looks for weak spots}
+  trade-ops:          {boss: ceo,               department: operations, title: Head of operations}
+  performance-coach:  {boss: ceo,               department: learning,   title: Learns from closed trades}
+
+# Who needs which page.
+pages:
+  overview: [everyone]
+  trades: [portfolio-manager/*, cro, compliance, trade-ops, performance-coach]
+  research: [research-head/*, portfolio-manager]
+  simulation: [portfolio-manager/*, research-head/*, cro/*, performance-coach]
+  approvals: [ceo]
+  runs: [research-head, portfolio-manager, cro, trade-ops, performance-coach]
+  agents: [everyone]
+  models: [quant, ml-engineer, model-validator]
+  community: [compliance/*]
+  risk: [cro/*, portfolio-manager/*, trade-ops]
+  operations: [tech-lead/*, trade-ops]
+  security: [security-engineer, security-auditor]
+
+# Parts of a page that fewer people may see than the page.
+parts:
+  overview.money: [portfolio-manager/*, cro, compliance, trade-ops, performance-coach]
+  overview.funnel: [research-head/*, portfolio-manager]
+
+# Parts for these people and you alone. No boss sees them on top.
+only:
+  community.inbox: [signal-scout]        # words by strangers
+  security.passes: []

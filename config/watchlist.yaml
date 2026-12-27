@@ -1,0 +1,5 @@
+# The stocks the desk may study, by market. Add a real one with: uv run python -m qtrader add-stock SYMBOL
+# For a US stock, add: --market US_EQ
+# DEMO, DEMOUP and DEMOUS (a US one) are made up, for trying the desk out. Remove them once you use real stocks.
+IN_NSE: [DEMO, DEMOUP]
+US_EQ: []

@@ -1,0 +1,16 @@
+# The desk's own day and money follow this market.
+home_market: IN_NSE
+
+# What the desk works towards when nobody gives it anything more specific. The CEO reads this.
+goal: >-
+  Find at most one good trade at a time among the stocks on the watchlist, held for 5 to 20 sessions.
+  Doing nothing is a good result when the evidence is weak.
+
+# Trading cycles, in the home market's time. On a Claude plan, the Claude app's own schedule starts them.
+cycles: ["08:45", "12:30", "14:45"]
+ideas_per_cycle: 1          # stocks taken into research. Each one uses 11 agent runs, or 14 if the debate goes on
+
+news_max_age_hours: 12      # older news or company figures are not used
+financials_max_age_days: 7
+backtest_slippage_pct: "0.05"   # of the price, against us, on both sides of every trade the quant tests
+currency_conversion_pct: "0.5"  # what a bank keeps each time money changes currency. An assumption, ask yours

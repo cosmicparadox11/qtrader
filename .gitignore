@@ -1,0 +1,20 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# secrets
+.env
+secrets/
+
+# local data
+.data/
+runs/
+handoffs/
+workspace/
+briefs/
+HALT
+
+# your own choices in the desk folder
+desk/.claude/settings.local.json

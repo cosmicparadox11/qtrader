@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QTrader, a trading desk run by AI agents</title>
+<meta name="description" content="The full record of a paper trading desk run by AI agents, the losing trades included.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="site.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="top">
+<span class="brand">QTrader</span>
+<nav class="nav" aria-label="On this page">
+<a href="#record">Record</a>
+<a href="#method">How it trades</a>
+<a href="#trades">Every trade</a>
+<a href="#risks">Risks</a>
+</nav>
+</header>
+<main>
+<section class="opening">
+<h1>A trading desk run by AI agents, with every result in the open</h1>
+<p>Analysts, a risk officer and a trader, all of them software. They study a stock, argue about it and decide. Fixed rules in code have the last word.</p>
+<p class="notice"><b>Paper trading.</b><span id="paper">No real money was used for anything on this page.</span></p>
+</section>
+<section class="card" id="record" aria-live="off"><p class="quiet">Loading the record.</p></section>
+<section class="card" id="method">
+<h2>How it trades</h2>
+<ol class="method">
+<li><b>Research.</b> Four analysts read the chart, the company's figures, the news and how simple rules did in the past.</li>
+<li><b>Debate.</b> One agent argues for the purchase and one against. A third decides whether there is a case.</li>
+<li><b>The plan.</b> Before anything is bought, the desk fixes the price at which it was wrong, the price it hopes for and the day it gives up.</li>
+<li><b>Review.</b> A risk officer and an investment chief can shrink the trade or refuse it. They can never enlarge it.</li>
+<li><b>Code.</b> Limits on size, loss and sector are checked by a program that no agent can change. It also sells at the stop.</li>
+</ol>
+<dl class="lead" id="rules"></dl>
+</section>
+<section class="card" id="trades"></section>
+<section class="card" id="risks">
+<h2>Risks</h2>
+<ul class="risks">
+<li>These are simulated trades. Real orders can fill at worse prices or not at all.</li>
+<li>The record is short. A good or bad stretch can be luck.</li>
+<li>A price can jump past its stop overnight, so a loss can be larger than planned.</li>
+<li>AI agents make mistakes, and so may this desk.</li>
+</ul>
+<p class="quiet">This page describes an experiment. It is not advice, and it asks nobody to buy or sell anything.</p>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,574 @@
+diff --git a/web/dashboard/app.js b/web/dashboard/app.js
+--- a/web/dashboard/app.js
++++ b/web/dashboard/app.js
+@@ -65,6 +65,20 @@
+   return el("section", { class: "card" }, heading, ...content);
+ }
+ 
++/** One named figure for a <dl>. `name` and `value` are text or a node, `hint` explains it in plain words. */
++export const figure = (name, value, tone, hint) =>
++  el("div", { class: "figure" }, el("dt", {}, name), el("dd", { class: tone }, value), hint ? el("dd", { class: "hint", text: hint }) : null);
++
++/** A bar from zero, losses to the left and gains to the right. `most` fills one side. Always put the figure beside it. */
++export function swing(value, most) {
++  const number = Number(value) || 0;
++  const part = most ? Math.min(Math.abs(number) / most, 1) * 50 : 0;
++  const bar = el("i", { class: direction(number) });
++  bar.style.width = `${part}%`;
++  bar.style.left = `${number < 0 ? 50 - part : 50}%`;
++  return el("span", { class: "swing", "aria-hidden": "true" }, bar);
++}
++
+ /** columns: [heading, row => node or text, is it a number]. */
+ export function table(rows, columns, empty) {
+   if (!rows.length) return el("p", { class: "quiet", text: empty });
+@@ -82,9 +96,9 @@
+ 
+ function top(desk) {
+   const here = currentFile();
+-  const links = PAGES.map(([file, name]) => {
++  const links = PAGES.map(([file, name, about]) => {
+     const waits = file === "approvals.html" && desk?.waiting ? el("span", { class: "count", text: desk.waiting }) : null;
+-    return el("a", { href: file, "aria-current": file === here && "page" }, name, waits);
++    return el("a", { href: file, title: about, "aria-current": file === here && "page" }, name, waits);
+   });
+   const market = desk ? `${desk.market}: ${desk.session}. ${when(desk.now)}. Simulated money.` : "";
+   return [
+@@ -92,6 +106,14 @@
+     el("nav", { class: "nav", "aria-label": "Pages" }, links),
+     el("span", { class: "market", text: market }),
+   ];
++}
++
++/** On a phone the menu scrolls sideways: begin at the current page, then stay where the person left it. */
++function drawTop(bar, desk) {
++  const before = bar.querySelector(".nav")?.scrollLeft;
++  bar.replaceChildren(...top(desk));
++  const nav = bar.querySelector(".nav");
++  nav.scrollLeft = before ?? nav.querySelector("[aria-current]").offsetLeft - nav.offsetLeft - 16;
+ }
+ 
+ function heading() {
+@@ -113,7 +135,8 @@
+ export function show(name, draw) {
+   const bar = document.querySelector(".top");
+   const main = document.querySelector("main");
+-  bar.replaceChildren(...top(null));
++  document.body.dataset.section = currentFile().replace(".html", ""); // its accent colour, see style.css
++  drawTop(bar, null);
+   let seen = "";
+   async function refresh() {
+     try {
+@@ -121,7 +144,7 @@
+       const data = await reply.json();
+       if (!reply.ok) throw new Error(data.error);
+       currency = data.desk.currency;
+-      bar.replaceChildren(...top(data.desk));
++      drawTop(bar, data.desk);
+       main.removeAttribute("data-old");
+       const { halts, watch_running, waiting, session, next_open } = data.desk; // not `now`, which always changes
+       const now = JSON.stringify([data.page, halts, watch_running, waiting, session, next_open]);
+diff --git a/web/dashboard/overview.js b/web/dashboard/overview.js
+--- a/web/dashboard/overview.js
++++ b/web/dashboard/overview.js
+@@ -1,11 +1,19 @@
+-import { card, direction, el, money, percent, price, show, signed, stock, table, tag, when } from "./app.js";
++import { card, direction, el, figure, money, percent, price, show, signed, stock, swing, table, tag, when } from "./app.js";
+ import { lineChart } from "./charts.js";
+ 
+ const SOLD = { stop: "its stop", target: "its target", time: "the time limit", person: "your request" };
+ 
+-/** `value` is text or a node. */
+-const figure = (name, value, tone) =>
+-  el("div", { class: "figure" }, el("dt", { text: name }), el("dd", { class: tone }, value));
++const MOST_CLOSED = 25; // the server sends no more than this
++
++/** Calendar days between two moments, in the market's own time. */
++const daysBetween = (from, to) => Math.round((Date.parse(to.slice(0, 10)) - Date.parse(from.slice(0, 10))) / 86400000);
++const days = (n) => `${n} ${n === 1 ? "day" : "days"}`;
++
++/** Where the grid of a wide screen puts a card, see style.css. */
++function place(area, node) {
++  node.dataset.area = area;
++  return node;
++}
+ 
+ /** A halt always wins, also while the watch is running. */
+ function state(desk) {
+@@ -43,6 +51,81 @@
+       ])));
+ }
+ 
++/** From stop to target, with a ring where it was bought and an upright line at the price now. */
++function range(p) {
++  const [stop, target] = [Number(p.stop), Number(p.target)];
++  if (!(target > stop)) return null;
++  const mark = (name, value) => {
++    const node = el("i", { "data-mark": name });
++    node.style.left = `${Math.max(0, Math.min(100, ((Number(value) - stop) / (target - stop)) * 100))}%`;
++    return node;
++  };
++  const label = `From the stop at ${price(stop)} to the target at ${price(target)}: bought at ${price(p.average_price)}, now ${price(p.price)}`;
++  return el("div", { class: "range", role: "img", "aria-label": label }, mark("bought", p.average_price), mark("now", p.price));
++}
++
++function position(p, desk) {
++  const [now, stop, target] = [p.price, p.stop, p.target].map(Number);
++  const away = (part) => `${((part / now) * 100).toFixed(2)}%`;
++  const atStop = (Number(p.value) * (stop - now)) / now;
++  const marked = (name, text) => el("span", {}, el("i", { "data-mark": name, "aria-hidden": "true" }), text);
++  return el("article", { class: "hold" },
++    el("div", { class: "ends" },
++      el("h3", {}, stock(p)),
++      el("b", { class: direction(p.gain), text: `${signed(p.gain)} (${percent(p.gain_pct)})` })),
++    el("div", { class: "stack" },
++      range(p),
++      el("p", { class: "ends small" }, el("span", { text: `Stop ${price(p.stop)}` }), el("span", { text: `Target ${price(p.target)}` }))),
++    el("dl", { class: "facts" },
++      figure(marked("bought", "Bought at"), price(p.average_price)),
++      figure(marked("now", "Price now"), price(p.price)),
++      figure("Shares", p.held),
++      figure("Value", money(p.value)),
++      figure("Bought", when(p.bought_at)),
++      figure("Held for", p.bought_at ? days(daysBetween(p.bought_at, desk.now)) : "–"),
++      figure("To the stop", away(now - stop)),
++      figure("To the target", away(target - now))),
++    el("dl", {}, figure("Change in value if it sells at the stop", signed(atStop), direction(atStop),
++      "before charges; a price can jump past its stop")));
++}
++
++function closed(trades) {
++  const results = trades.map((t) => Number(t.result));
++  const total = results.reduce((sum, r) => sum + r, 0);
++  const [best, worst] = [Math.max(...results), Math.min(...results)];
++  const most = Math.max(...results.map(Math.abs));
++  const count = (test) => results.filter(test).length;
++  const amount = (name, value) => figure(name, signed(value), direction(value));
++  const even = count((r) => r === 0);
++  const sum = trades.length
++    ? el("div", { class: "sum stack" },
++      el("h3", { text: trades.length >= MOST_CLOSED ? `The last ${trades.length} closed trades` : `All ${trades.length} closed trades` }),
++      el("dl", { class: "facts" },
++        figure("Number", trades.length),
++        figure("Won", count((r) => r > 0)),
++        figure("Lost", count((r) => r < 0)),
++        even ? figure("Neither", even) : null,
++        amount("Total result", total),
++        amount("Average result", total / trades.length),
++        amount("Best", best),
++        amount("Worst", worst)))
++    : null;
++  const held = (t) => {
++    if (!t.bought_at || !t.closed_at) return "–";
++    const n = daysBetween(t.bought_at, t.closed_at);
++    return n ? days(n) : "same day";
++  };
++  return card("Closed trades", "The result includes all charges", ...(sum ? [sum] : []), table(trades, [
++    ["Stock", stock],
++    ["Bought", (t) => when(t.bought_at)],
++    ["Sold", (t) => when(t.closed_at)],
++    ["Held for", held],
++    ["Sold at", (t) => SOLD[t.sold_because] ?? ""],
++    ["Loss or gain", (t) => swing(t.result, most)],
++    ["Result", (t) => el("span", { class: direction(t.result), text: signed(t.result) }), true],
++  ], "No trade has been closed yet."));
++}
++
+ function draw(page, desk) {
+   const lead = el("section", { class: "card" },
+     el("div", { class: "lead" },
+@@ -54,28 +137,15 @@
+         figure("Since the start", `${signed(page.gain)} (${percent(page.gain_pct)})`, direction(page.gain)),
+         figure("Cash", money(page.cash)),
+         figure("The desk may trade", page.asks_first ? "only after asking you" : `alone until ${when(page.mandate_until, false)}`))));
+-  return [
+-    rightNow(page, desk),
+-    lead,
+-    card("Equity curve", "Change since the start", curve(page)),
+-    card("Open positions", null, table(page.positions, [
+-      ["Stock", stock],
+-      ["Shares", (p) => p.held, true],
+-      ["Bought at", (p) => price(p.average_price), true],
+-      ["Price", (p) => price(p.price), true],
+-      ["Stop", (p) => price(p.stop), true],
+-      ["Target", (p) => price(p.target), true],
+-      ["Value", (p) => money(p.value), true],
+-      ["Gain", (p) => el("span", { class: direction(p.gain), text: `${signed(p.gain)} (${percent(p.gain_pct)})` }), true],
+-    ], "The desk holds nothing.")),
+-    card("Closed trades", "The result includes all charges", table(page.closed, [
+-      ["Stock", stock],
+-      ["Bought", (t) => when(t.bought_at)],
+-      ["Sold", (t) => when(t.closed_at)],
+-      ["Sold at", (t) => SOLD[t.sold_because] ?? ""],
+-      ["Result", (t) => el("span", { class: direction(t.result), text: signed(t.result) }), true],
+-    ], "No trade has been closed yet.")),
+-  ];
++  const positions = page.positions.length
++    ? el("div", { class: "holds" }, page.positions.map((p) => position(p, desk)))
++    : el("p", { class: "quiet", text: "The desk holds nothing." });
++  return [el("div", { class: "deck" },
++    place("now", rightNow(page, desk)),
++    place("lead", lead),
++    place("curve", card("Equity curve", "Change since the start", curve(page))),
++    place("positions", card("Open positions", null, positions)),
++    place("closed", closed(page.closed)))];
+ }
+ 
+ show("overview", draw);
+diff --git a/web/dashboard/research.js b/web/dashboard/research.js
+--- a/web/dashboard/research.js
++++ b/web/dashboard/research.js
+@@ -1,47 +1,181 @@
+-import { card, el, percent, price, show, table, tag, when } from "./app.js";
++import { card, direction, el, figure, percent, price, show, swing, table, tag, when } from "./app.js";
+ 
+-const change = (value) => percent(value);
+-const rules = (stock) =>
+-  stock.rules_that_buy_now.map((rule) => `${rule.test.replace("_", ", ")} days: ${rule.verdict}`).join("; ") || "none";
++/** A dash where a figure is missing, never a guess. */
++const known = (value, write) =>
++  value === null || value === undefined || !Number.isFinite(Number(value)) ? "–" : write(Number(value));
++const plain = (value) => known(value, (n) => `${n}%`);
++const crore = (value) => known(value, (n) => `${n.toLocaleString("en-IN")} crore`);
++const against = (now, average) => known(average ? (now / average - 1) * 100 : null, percent);
+ 
+-const figures = [
+-  ["Stock", (s) => el("span", {}, el("b", { text: s.symbol }), ` ${s.name}`)],
+-  ["Sector", (s) => s.sector],
+-  ["Price", (s) => price(s.price), true],
+-  ["1 month", (s) => change(s.change_1m_pct), true],
+-  ["6 months", (s) => change(s.change_6m_pct), true],
+-  ["Below its high", (s) => `${s.below_52w_high_pct}%`, true],
+-  ["Stop would be", (s) => `${s.stop_two_ranges_away_pct}% away`, true],
++const CHANGES = [["1 month", "change_1m_pct"], ["3 months", "change_3m_pct"], ["6 months", "change_6m_pct"]];
++/** The largest change, up or down, so that bars side by side share one scale. */
++const largest = (stocks) => Math.max(0, ...stocks.flatMap((s) => CHANGES.map(([, key]) => Math.abs(Number(s[key]) || 0))));
++const changeText = (value) => el("span", { class: `number ${direction(value)}`, text: known(value, percent) });
++
++/** The same sector always has the same colour. Its name is always there too. */
++const sector = (name) =>
++  el("span", { class: "chip", "data-chip": [...(name ?? "")].reduce((sum, c) => sum + c.charCodeAt(0), 0) % 6, text: name ?? "–" });
++
++// --- the ideas ---------------------------------------------------------------
++
++function rule(r) {
++  const trades = (part) => known(part?.trades, String);
++  return el("li", {},
++    el("p", { text: `Buys when ${r.rule}` }),
++    el("div", { class: "ends small" },
++      el("span", { text: `held ${known(r.sessions, String)} trading days` }),
++      tag(r.verdict ?? "–", r.verdict === "worked" ? "good" : null),
++      el("span", { class: "quiet", text: `${trades(r.all_years)} past trades: ${trades(r.earlier)} earlier, ${trades(r.later)} later` })));
++}
++
++/** One idea. A struck off one is shorter, and begins with what speaks against it. */
++function idea(s, most, struck) {
++  const side = (name, text) => el("div", {}, el("h4", { text: name }), el("p", { text: text ?? "–" }));
++  const sides = [side("For it", s.why), side("Against it", s.against)];
++  const hint = (text) => (struck ? null : text);
++  const rules = s.rules_that_buy_now ?? [];
++  return el("article", { class: "card idea", "data-struck": Boolean(struck) },
++    el("div", { class: "stack" },
++      struck ? tag("Struck off by the critic", "critical") : null,
++      el("div", { class: "ends" }, el("h3", { text: s.symbol }), el("span", { class: "idea-price", text: known(s.price, price) })),
++      el("div", { class: "ends" }, el("span", { class: "quiet", text: s.name }), sector(s.sector))),
++    struck ? el("div", { class: "sides" }, sides.reverse()) : null,
++    el("div", { class: "moves" }, CHANGES.map(([name, key]) =>
++      [el("span", { class: "quiet small", text: name }), swing(s[key], most), changeText(s[key])]).flat()),
++    struck ? null : el("div", { class: "sides" }, sides),
++    el("p", {}, el("b", { text: "Wait for. " }), s.wait_for ?? "–"),
++    el("dl", { class: "facts" },
++      figure("Below its 52-week high", plain(s.below_52w_high_pct)),
++      figure("Against its 50-day average", against(s.price, s.sma_50)),
++      figure("Against its 200-day average", against(s.price, s.sma_200)),
++      figure("Stop would be", known(s.stop_two_ranges_away_pct, (n) => `${n}% away`)),
++      figure("Traded a day", crore(s.daily_value_crore)),
++      figure("RSI 14", known(s.rsi_14, String), null, hint("From 0 to 100. Above 70 it rose fast, below 30 it fell fast.")),
++      figure("Usual daily move", plain(s.atr_14_pct), null, hint("How far the price tends to move in a day, up or down."))),
++    el("div", { class: "stack" },
++      el("h4", { text: "Rules that buy now" }),
++      rules.length ? el("ul", { class: "rules" }, rules.map(rule)) : el("p", { class: "quiet", text: "none" })),
++    struck ? null : el("p", { class: "quiet", text: `To have the whole desk study it: /cycle ${s.symbol}` }));
++}
++
++const group = (title, cards) =>
++  el("section", { class: "group" }, el("h2", { text: title }), el("div", { class: "ideas" }, cards));
++
++function summary(last) {
++  const title = "Ideas from the research team";
++  const note = "Stocks to choose from. Nothing is bought until you ask for a cycle and every check passes";
++  if (!last) return card(title, note, el("p", { text: "None yet. Ask for some with /research in the desk window." }));
++  const number = (list) => (last.status === "done" ? list.length : "–");
++  return card(title, note, el("div", { class: "stack" },
++    el("p", { text: last.summary ?? last.problem ?? "Under way." }),
++    last.summary && last.problem ? el("p", {}, el("b", { text: "Problem. " }), last.problem) : null,
++    el("dl", { class: "facts" },
++      figure("Round", last.id),
++      figure("Time", when(last.at)),
++      figure("Prices up to", last.prices_until ? when(last.prices_until) : "–"),
++      figure("Ideas kept", number(last.options)),
++      figure("Struck off", number(last.struck_off))),
++    el("p", { class: "notice" }, el("b", { text: "Caution." }), last.caution)));
++}
++
++// --- the market scan ---------------------------------------------------------
++
++const ALL = "All sectors";
++const orLast = (value, sign = 1) => (Number.isFinite(value) ? value * sign : Infinity);
++/** The smallest comes first, a missing figure last. Without a function the server's order stays. */
++const SORTS = [
++  ["Best first", null],
++  ["1 month", (s) => orLast(s.change_1m_pct, -1)],
++  ["6 months", (s) => orLast(s.change_6m_pct, -1)],
++  ["Nearest its high", (s) => orLast(s.below_52w_high_pct)],
++  ["Closest stop", (s) => orLast(s.stop_two_ranges_away_pct)],
+ ];
++let chosenSector = ALL; // both outlive the refresh every 15 seconds
++let chosenSort = "Best first";
+ 
+-function option(stock) {
+-  return card(`${stock.symbol}, ${price(stock.price)}`, `${stock.name}, ${stock.sector}`,
+-    el("p", {}, el("b", { text: "For it. " }), stock.why),
+-    el("p", {}, el("b", { text: "Against it. " }), stock.against),
+-    el("p", {}, el("b", { text: "Wait for. " }), stock.wait_for),
+-    el("p", { class: "quiet", text: `To have the whole desk study it: /cycle ${stock.symbol}` }));
++const shortRules = (s) =>
++  (s.rules_that_buy_now ?? []).map((r) => `${r.test.replace("_", ", ")} days: ${r.verdict}`).join("; ") || "none";
++
++function columns(most) {
++  return [
++    ["Stock", (s) => el("span", {}, el("b", { text: s.symbol }), ` ${s.name}`)],
++    ["Sector", (s) => sector(s.sector)],
++    ["Price", (s) => known(s.price, price), true],
++    ...CHANGES.map(([name, key]) => [name, (s) => el("div", {}, changeText(s[key]), swing(s[key], most)), true]),
++    ["Below its high", (s) => plain(s.below_52w_high_pct), true],
++    ["RSI 14", (s) => known(s.rsi_14, String), true],
++    ["Stop would be", (s) => known(s.stop_two_ranges_away_pct, (n) => `${n}% away`), true],
++    ["Traded a day", (s) => crore(s.daily_value_crore), true],
++    ["Rules that buy now", shortRules, false, true],
++  ];
++}
++
++function progress(scan) {
++  if (!scan.day || !scan.listed) return null;
++  const bar = el("i");
++  bar.style.width = `${Math.min(100, (scan.done / scan.listed) * 100)}%`;
++  return el("div", { class: "meter" },
++    el("span", { text: "Stocks read" }),
++    el("span", { class: "number", text: `${scan.done} of ${scan.listed}` }),
++    el("div", { class: "bar", role: "progressbar", "aria-label": "Stocks read", "aria-valuemin": 0, "aria-valuemax": scan.listed, "aria-valuenow": scan.done }, bar));
++}
++
++function market(scan) {
++  const state = scan.day
++    ? `${scan.done} of ${scan.listed} stocks read, prices up to ${when(scan.day)}.`
++    : "Not scanned yet. The watch does this by itself and needs a few minutes.";
++  const title = "What stands out in the market";
++  const empty = "No stock is rising and traded enough.";
++  const sectors = [...new Set(scan.stocks.map((s) => s.sector))].sort();
++  if (!sectors.includes(chosenSector)) chosenSector = ALL;
++
++  const cells = columns(largest(scan.stocks));
++  const count = el("span", { class: "quiet", role: "status" });
++  const rows = el("div");
++  const select = el("select", { class: "button", "data-keep": "sector", onchange: () => { chosenSector = select.value; fill(); } },
++    [ALL, ...sectors].map((name) => el("option", { value: name, text: name })));
++  select.value = chosenSector;
++  const buttons = SORTS.map(([name]) =>
++    el("button", { type: "button", class: "button", "data-keep": name, text: name, onclick: () => { chosenSort = name; fill(); } }));
++
++  /** Only the rows change, so the pressed button keeps the keyboard's focus. */
++  function fill() {
++    const found = scan.stocks.filter((s) => chosenSector === ALL || s.sector === chosenSector);
++    const [, by] = SORTS.find(([name]) => name === chosenSort);
++    if (by) found.sort((a, b) => by(a) - by(b) || 0);
++    for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.keep === chosenSort));
++    count.textContent = `${found.length} of ${scan.stocks.length} stocks`;
++    rows.replaceChildren(table(found, cells, empty));
++  }
++  fill();
++
++  // The whole page is drawn again when its data changes. Give the focus back if it was on one of these.
++  const focused = document.activeElement?.dataset.keep;
++  if (focused) queueMicrotask(() => [select, ...buttons].find((c) => c.dataset.keep === focused)?.focus({ preventScroll: true }));
++
++  const tools = el("div", { class: "tools" },
++    el("label", {}, "Sector", select),
++    el("div", { class: "sorts", role: "group", "aria-label": "Sort the stocks" }, buttons),
++    count);
++  return card(title, state, ...[progress(scan), scan.stocks.length ? tools : null, rows].filter(Boolean));
+ }
+ 
+ function draw(page) {
+-  const last = page.last;
+-  const scan = page.scan;
+-  const state = scan.day
+-    ? `${scan.done} of ${scan.listed} stocks read, prices up to ${when(scan.day)}.`
+-    : "Not scanned yet. The watch does this by itself and needs a few minutes.";
++  const { last, scan } = page;
++  const [kept, struck] = [last?.options ?? [], last?.struck_off ?? []];
++  const most = largest([...kept, ...struck]);
++  const groups = [
++    kept.length ? group("Ideas that were kept", kept.map((s) => idea(s, most, false))) : null,
++    struck.length ? group("Struck off by the critic", struck.map((s) => idea(s, most, true))) : null,
++  ];
+   return [
+-    card("Ideas from the research team", "Stocks to choose from. Nothing is bought until you ask for a cycle and every check passes",
+-      el("p", { text: last ? last.summary ?? last.problem ?? "Under way." : "None yet. Ask for some with /research in the desk window." }),
+-      last ? el("p", { class: "quiet", text: `${last.id}, ${when(last.at)}, prices up to ${when(last.prices_until)}. ${last.caution}` }) : null),
+-    ...(last ? last.options.map(option) : []),
+-    last && last.struck_off.length
+-      ? card("Struck off by the critic", null,
+-        table(last.struck_off, [["Stock", (s) => el("b", { text: s.symbol })], ["Why not", (s) => s.against, false, true]], ""))
+-      : null,
+-    card("What stands out in the market", state,
+-      table(scan.stocks, [...figures, ["Rules that buy now", rules, false, true]], "No stock is rising and traded enough.")),
++    summary(last),
++    kept.length || struck.length ? el("div", { class: "teams" }, groups) : null,
++    market(scan),
+     scan.unusable.length
+       ? card("Left out", "Their prices could not be used",
+-        table(scan.unusable, [["Stock", (s) => tag(s.symbol)], ["Why", (s) => s.problem, false, true]], ""))
++        el("details", {}, el("summary", { text: `Show the stocks left out: ${scan.unusable.length}` }),
++          table(scan.unusable, [["Stock", (s) => tag(s.symbol)], ["Why", (s) => s.problem, false, true]], "")))
+       : null,
+   ];
+ }
+diff --git a/web/dashboard/style.css b/web/dashboard/style.css
+--- a/web/dashboard/style.css
++++ b/web/dashboard/style.css
+@@ -270,3 +270,134 @@
+   .top { padding: 10px 16px; }
+   .market { margin-left: 0; width: 100%; }
+ }
++
++/* --- only the dashboard: its pages have aria-live on main, the website does not --- */
++body:has(> main[aria-live]) {
++  --page: #f3f5fb;
++  --line: #dde2ee;
++  --ink: #161a2b;
++  --ink-2: #545b73;
++  --accent: #1f5fd6;
++  --on-accent: #ffffff;
++  --accent-track: color-mix(in srgb, var(--accent) 14%, var(--surface));
++  --radius: 14px;
++  &[data-section="research"] { --accent: #7a3bd0; }
++  &[data-section="approvals"] { --accent: #ad2590; }
++  &[data-section="runs"] { --accent: #08708f; }
++  &[data-section="agents"] { --accent: #4a48c8; }
++  &[data-section="models"] { --accent: #0b7276; }
++  &[data-section="community"] { --accent: #96407a; }
++  &[data-section="risk"] { --accent: #85532b; }
++  &[data-section="operations"] { --accent: #4b5c78; }
++  @media (prefers-color-scheme: dark) {
++    & {
++      --page: #0d1020;
++      --surface: #161a2c;
++      --line: #2b3149;
++      --ink: #eceffa;
++      --ink-2: #a7aec8;
++      --accent: #7aa7ff;
++      --on-accent: #0d1020;
++    }
++    &[data-section="research"] { --accent: #bd93ff; }
++    &[data-section="approvals"] { --accent: #f08bd8; }
++    &[data-section="runs"] { --accent: #5cc3e6; }
++    &[data-section="agents"] { --accent: #9f9dff; }
++    &[data-section="models"] { --accent: #4fc9c4; }
++    &[data-section="community"] { --accent: #dd9ac6; }
++    &[data-section="risk"] { --accent: #d3a27a; }
++    &[data-section="operations"] { --accent: #a3b4d2; }
++  }
++
++  & .top { border-bottom: 2px solid var(--accent); }
++  & .nav a:hover { background: var(--accent-track); }
++  & .nav a[aria-current] { background: var(--accent); color: var(--on-accent); }
++  & .nav a:focus-visible { outline-offset: -2px; }
++  & .nav a[aria-current]:focus-visible { outline-color: var(--on-accent); outline-offset: -4px; }
++  & .nav .count { color: var(--on-accent); }
++  & .nav a[aria-current] .count { background: var(--on-accent); color: var(--accent); }
++
++  & main { max-width: 2400px; grid-template-columns: minmax(0, 1fr); }
++  & main p { max-width: 75ch; }
++  & main .notice { max-width: none; }
++  & .page-title {
++    padding: 14px 20px; border-left: 6px solid var(--accent); border-radius: var(--radius);
++    background: linear-gradient(90deg, var(--accent-track), transparent);
++  }
++  & .page-title h1 { font-size: 28px; }
++  & .card > header h2::before {
++    content: ""; display: inline-block; width: 4px; height: 0.95em; margin-right: 9px;
++    border-radius: 2px; background: var(--accent); vertical-align: -0.12em;
++  }
++  & h4 { margin: 0; font-size: 15px; font-weight: 600; }
++
++  /* a bar from zero, and its figure */
++  & .swing { position: relative; display: block; min-width: 72px; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
++  & .swing i { position: absolute; top: 0; bottom: 0; }
++  & .swing i.up { background: var(--up); }
++  & .swing i.down { background: var(--down); }
++  & .swing::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--ink); }
++  & td .swing { margin-top: 6px; }
++  & .facts { display: grid; gap: 12px 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 130px), 1fr)); }
++  & .facts dd { font-size: 16px; }
++  & .figure .hint { color: var(--ink-2); font-size: 13px; font-weight: 400; letter-spacing: 0; }
++
++  /* Overview */
++  & .deck, & .holds { display: grid; gap: var(--gap); grid-template-columns: minmax(0, 1fr); align-items: start; }
++  & .holds { grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); }
++  & .hold { display: grid; gap: 14px; min-width: 0; padding: 14px 16px; border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 10px; }
++  & main .ends { max-width: none; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; }
++  & .range { position: relative; height: 10px; margin: 8px 8px 0; border-radius: 5px; background: linear-gradient(90deg, var(--down), var(--line) 40% 60%, var(--up)); }
++  & i[data-mark] { display: inline-block; background: var(--ink); }
++  & i[data-mark="now"] { width: 5px; height: 24px; border-radius: 2px; box-shadow: 0 0 0 1px var(--surface); }
++  & i[data-mark="bought"] { width: 16px; height: 16px; border: 3px solid var(--ink); border-radius: 50%; background: var(--surface); }
++  & .range i { position: absolute; top: 50%; transform: translate(-50%, -50%); }
++  & dt i[data-mark] { height: 14px; margin-right: 6px; vertical-align: -2px; }
++  & dt i[data-mark="bought"] { width: 14px; }
++  & .sum { margin-bottom: 18px; padding: 14px 16px; border-radius: 10px; background: var(--accent-track); gap: 10px; }
++  & .sum .quiet, & .sum dt { color: var(--ink); }
++
++  /* Research */
++  & .teams { display: grid; gap: var(--gap); grid-template-columns: minmax(0, 1fr); align-items: start; }
++  & .group { display: grid; gap: 12px; min-width: 0; }
++  & .ideas { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); }
++  & .idea { display: grid; gap: 16px; align-content: start; border-top: 4px solid var(--accent); }
++  & .idea[data-struck] { border: 2px dashed var(--ink-2); }
++  & .idea h3 { font-size: 19px; }
++  & .idea-price { font-size: 19px; font-weight: 600; }
++  & .chip { --chip: #3b7dd8; display: inline-block; padding: 1px 9px; border: 1px solid var(--chip); border-radius: 10px; background: color-mix(in srgb, var(--chip) 15%, var(--surface)); font-size: 13px; white-space: nowrap; }
++  & .chip[data-chip="1"] { --chip: #8b5cf6; }
++  & .chip[data-chip="2"] { --chip: #0e9fb3; }
++  & .chip[data-chip="3"] { --chip: #c2559d; }
++  & .chip[data-chip="4"] { --chip: #8c7a68; }
++  & .chip[data-chip="5"] { --chip: #6d7a99; }
++  & .moves { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; }
++  & .sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
++  & .sides > div { padding: 10px 14px; border-radius: 10px; background: var(--page); }
++  & .rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
++  & .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin: 18px 0 12px; }
++  & .sorts { display: flex; flex-wrap: wrap; gap: 6px; }
++  & select.button { max-width: 100%; margin-left: 6px; }
++  & .button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
++
++  @media (max-width: 640px) {
++    & .sides { grid-template-columns: minmax(0, 1fr); }
++  }
++  @media (min-width: 1600px) {
++    & main { padding: 28px 40px; }
++    & .top { padding: 10px 40px; }
++    & .deck { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); grid-template-areas: "now lead" "curve positions" "closed closed"; }
++    & [data-area="now"] { grid-area: now; align-self: stretch; }
++    & [data-area="lead"] { grid-area: lead; align-self: stretch; }
++    & [data-area="curve"] { grid-area: curve; }
++    & [data-area="positions"] { grid-area: positions; }
++    & [data-area="closed"] { grid-area: closed; }
++    & .teams:has(> :nth-child(2)) { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
++  }
++  @media (min-width: 2200px) {
++    & main { padding: 36px 64px; }
++    & .top { padding: 10px 64px; }
++    & .deck { grid-template-columns: minmax(0, 6fr) minmax(0, 4fr) minmax(0, 5.5fr); grid-template-areas: "now lead lead" "curve positions closed"; }
++    & .teams:has(> :nth-child(2)) { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); }
++  }
++}

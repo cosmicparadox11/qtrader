@@ -1,0 +1,64 @@
+# The simulation: pretend money, real prices, books of its own. Nothing in it touches the desk's paper books.
+# Every account gets the same money and the same rules below. Only who chooses the stocks is different, so a
+# difference in the result comes from the choosing. A running simulation keeps the terms it started with.
+amount: "10000"            # rupees for each account, unless you give another amount
+least_amount: "3000"       # below this, a place would be too small to buy most stocks
+replay_sessions: 500       # about two years of past trading days, on which the models are tried out first
+positions: 6               # places in an account. One stock may take a sixth of the money. The desk's own limit
+                           # of 10% stays as it is: a tenth of 10,000 rupees would not buy most shares. It was 4
+                           # until 26 December 2026. On 2018 to 2024, six smaller places lost less at worst
+calm_pct: "2.5"            # a stock whose usual daily range is above this share of its price gets less than a
+                           # whole place: at 5%, half of one. Added on 26 December 2026, for smaller falls
+per_sector: 2              # most of them from one sector
+stop_ranges: "3"           # sold when it falls this many usual daily ranges below the price paid
+sessions: 60               # sold after this many trading days. It was 20 until 25 December 2026. A small place
+                           # pays about 0.9% to get in and out, and at 20 days that was 11% of the money a year
+most_gap_pct: "2"          # not bought if it opens more than this above the close it was chosen at
+history_from: 2004-01-01   # the models learn from prices since then, where the feed has them. Ten years were too
+                           # few for the transformer: from 2016 on, its choices were hardly better than average
+refit_sessions: 63         # the models learn again every quarter, from what was known by then
+luck_runs: 200             # accounts that choose at random, to see what luck alone does
+fund: NIFTYBEES            # an exchange-traded fund on the Nifty 50. The same fund as in forward_test.yaml.
+                           # It is charged like a share, which is at most slightly too much
+candidates: 12             # stocks the agents get to see
+
+# One fixed form of each model, chosen on the years up to June 2024 and then tried once on the time after it.
+# `market` looks at how much all stocks moved, `ranges` at a day's whole range instead of its close alone.
+models:
+  logistic: {question: up_20, variant: {C: 0.01}, trades: true}
+  lightgbm: {question: up_20, variant: {leaves: 4, least: 300}, trades: true}
+  log_har:  {question: move_5, variant: {lags: [1, 5, 22], market: true}, trades: false}
+  garch:    {question: move_5, variant: {window: 1000, ranges: true}, trades: false}
+  # Two larger ones that put the stocks of a day in order, by how they may do over 60 days against the others.
+  # They were compared on 2018 to 2024 only. They learn once a year, as they did there.
+  # `blend` is the average of three kinds of trees and two of neural networks.
+  # `tabicl` is TabICLv2, a transformer for tables: huggingface.co/jingang/TabICL, licence BSD-3-Clause, read on
+  # 26 December 2026. It needs PyTorch, so it lives in a folder beside this one. Without that folder it is left out.
+  blend:    {question: best_60, variant: {}, trades: true, refit_sessions: 250}
+  tabicl:
+    question: best_60
+    trades: true
+    refit_sessions: 250
+    variant:
+      folder: ../qtrader-models
+      file: weights/tabicl/tabicl-regressor-v2-20260212.ckpt
+      sha256: 0db9cb538f114e79026bf08f45f41ad8dd7ad2de2aaca9a5ca8cd3bd9748ae7a
+      examples: 20000      # shown to it in each round, drawn from everything known by then
+      rounds: 8            # its answers are averaged
+
+# One more account, which joins only with: uv run python -m qtrader simulate --wider
+# Its model is the same blend, learned on more companies. On 2018 to 2024 the blend made 15.3% a year on 1,000
+# companies and 4.1% on 200, and the index fund made 13.7%. So this is a test, not a proven improvement.
+wider:
+  companies: 1000          # the most traded of each day, by the 60 days before it
+  sector_list: https://www.niftyindices.com/IndexConstituent/ind_niftytotalmarket_list.csv
+                           # Nifty Total Market, kept by NSE Indices. Read on 26 December 2026. It names the
+                           # sector of about 750 companies. The others count as a sector of their own each
+  ask_every: 5             # trading days until the model puts the companies in order again, as in the test
+  learn_every: 250         # trading days until it learns again
+  learn_from_every: 6      # it learns from every sixth day, as neighbouring days say nearly the same
+  kept_fresh: 1500         # companies whose prices are fetched each time it is asked, the most traded first
+  others_each_time: 150    # and of the rest, those that waited longest
+  candidates: 60           # the best of the last order, whose prices are fetched every day
+  seconds_between_requests: "1"   # the feed's documentation allows 2,000 requests in half an hour,
+                           # and other parts of the desk need some of them

@@ -1,0 +1,241 @@
+# What each agent may use and spend. Code enforces this file. Agents cannot read or change it.
+daily_runs: {plan: 40, local: 500, api: 100}   # counted by the home market's day
+daily_budget_usd: 5.00      # for `api` only
+max_repairs: 2              # times a rejected answer goes back to its agent
+
+roles:
+  technicals:
+    hands_to: research-head
+    tools: [mcp__desk__get_indicators, mcp__desk__get_recent_bars, mcp__desk__submit_technicals]
+    max_turns: 12
+    max_tool_calls: 6       # looks at the data. Answers are limited by max_repairs
+    timeout_seconds: 600
+    budget_usd: 0.75        # for `api` only
+  ceo:
+    hands_to: research-head
+    tools: [mcp__desk__get_desk_book, mcp__desk__submit_ceo]
+    max_turns: 8
+    max_tool_calls: 2
+    timeout_seconds: 600
+    budget_usd: 0.75
+  fundamentals:
+    hands_to: research-head
+    tools: [mcp__desk__get_financials, mcp__desk__submit_fundamentals]
+    max_turns: 10
+    max_tool_calls: 3
+    timeout_seconds: 600
+    budget_usd: 0.75
+  news:
+    hands_to: research-head
+    tools: [mcp__desk__get_news, mcp__desk__submit_news]
+    max_turns: 10
+    max_tool_calls: 3
+    timeout_seconds: 600
+    budget_usd: 0.75
+  quant:
+    hands_to: research-head
+    tools: [mcp__desk__get_backtests, mcp__desk__submit_quant]
+    max_turns: 10
+    max_tool_calls: 3
+    timeout_seconds: 600
+    budget_usd: 0.75
+  macro:
+    hands_to: research-head
+    tools: [mcp__desk__get_macro, mcp__desk__submit_macro]
+    max_turns: 10
+    max_tool_calls: 3
+    timeout_seconds: 600
+    budget_usd: 0.75
+  bull:
+    hands_to: research-head
+    tools: [mcp__desk__get_arguments, mcp__desk__submit_bull]
+    max_turns: 10
+    max_tool_calls: 3
+    timeout_seconds: 600
+    budget_usd: 0.75
+  bear:
+    hands_to: research-head
+    tools: [mcp__desk__get_arguments, mcp__desk__submit_bear]
+    max_turns: 10
+    max_tool_calls: 3
+    timeout_seconds: 600
+    budget_usd: 0.75
+  trade-ops:
+    hands_to: person
+    tools: [mcp__desk__get_incident, mcp__desk__submit_trade_ops]
+    max_turns: 10
+    max_tool_calls: 3
+    timeout_seconds: 600
+    budget_usd: 1.00
+  performance-coach:
+    hands_to: ceo
+    tools: [mcp__desk__get_closed_trades, mcp__desk__submit_performance_coach]
+    max_turns: 12
+    max_tool_calls: 3
+    timeout_seconds: 600
+    budget_usd: 1.00
+  research-head:
+    hands_to: portfolio-manager
+    tools: [mcp__desk__get_reports, mcp__desk__submit_research_head]
+    max_turns: 10
+    max_tool_calls: 3
+    timeout_seconds: 600
+    budget_usd: 1.00
+  portfolio-manager:
+    hands_to: cro
+    tools: [mcp__desk__get_thesis, mcp__desk__try_proposal, mcp__desk__submit_portfolio_manager]
+    max_turns: 16
+    max_tool_calls: 8
+    timeout_seconds: 600
+    budget_usd: 1.50
+  cro:
+    hands_to: cio
+    tools: [mcp__desk__get_proposal, mcp__desk__submit_cro]
+    max_turns: 10
+    max_tool_calls: 3
+    timeout_seconds: 600
+    budget_usd: 1.00
+  cio:
+    hands_to: execution-trader
+    tools: [mcp__desk__get_proposal, mcp__desk__submit_cio]
+    max_turns: 10
+    max_tool_calls: 3
+    timeout_seconds: 600
+    budget_usd: 1.00
+  execution-trader:
+    hands_to: ceo
+    tools: [mcp__desk__get_ticket, mcp__desk__submit_execution_trader]
+    max_turns: 10
+    max_tool_calls: 3
+    timeout_seconds: 600
+    budget_usd: 0.75
+
+  # The model team. It works outside the trading cycle, only when the user asks for a study.
+  ml-engineer:
+    hands_to: model-validator
+    tools: [mcp__desk__get_models, mcp__desk__train_model, mcp__desk__submit_ml_engineer]
+    max_turns: 16
+    max_tool_calls: 8
+    timeout_seconds: 1200
+    budget_usd: 1.50
+  model-validator:
+    hands_to: ceo
+    tools: [mcp__desk__get_candidate, mcp__desk__submit_model_validator]
+    max_turns: 10
+    max_tool_calls: 3
+    timeout_seconds: 600
+    budget_usd: 1.00
+
+  # The technology team. It works outside the trading cycle, only when the user asks for a change.
+  tech-lead:
+    hands_to: web-engineer
+    tools: [mcp__desk__get_change, mcp__desk__read_code, mcp__desk__search_code,
+      mcp__desk__submit_tech_lead]
+    max_turns: 40
+    max_tool_calls: 30
+    timeout_seconds: 1200
+    budget_usd: 1.50
+  web-engineer:
+    hands_to: qa-engineer
+    tools: [mcp__desk__get_work, mcp__desk__read_code, mcp__desk__search_code,
+      mcp__desk__write_file, mcp__desk__replace_text, mcp__desk__delete_file,
+      mcp__desk__submit_web_engineer]
+    max_turns: 60
+    max_tool_calls: 50
+    timeout_seconds: 1800
+    budget_usd: 2.00
+  platform-engineer:
+    hands_to: qa-engineer
+    tools: [mcp__desk__get_work, mcp__desk__read_code, mcp__desk__search_code,
+      mcp__desk__write_file, mcp__desk__replace_text, mcp__desk__delete_file,
+      mcp__desk__submit_platform_engineer]
+    max_turns: 60
+    max_tool_calls: 50
+    timeout_seconds: 1800
+    budget_usd: 2.00
+  qa-engineer:
+    hands_to: security-engineer
+    tools: [mcp__desk__get_change, mcp__desk__read_code, mcp__desk__search_code,
+      mcp__desk__open_page, mcp__desk__submit_qa_engineer]
+    max_turns: 40
+    max_tool_calls: 30
+    timeout_seconds: 1200
+    budget_usd: 1.50
+
+  # The security team. Both only read. The engineer checks every change after the tester, and in an audit
+  # tries to disprove what the auditor found.
+  security-engineer:
+    hands_to: tech-lead
+    tools: [mcp__desk__get_change, mcp__desk__read_code, mcp__desk__search_code,
+      mcp__desk__submit_security_engineer]
+    max_turns: 40
+    max_tool_calls: 30
+    timeout_seconds: 1200
+    budget_usd: 1.50
+  security-auditor:
+    hands_to: security-engineer
+    tools: [mcp__desk__get_audit, mcp__desk__read_code, mcp__desk__search_code,
+      mcp__desk__submit_security_auditor]
+    max_turns: 60
+    max_tool_calls: 50
+    timeout_seconds: 1800
+    budget_usd: 2.00
+
+  # The community team. The first one reads strangers' text and cannot write a post. The second one writes and
+  # never sees that text. The third one judges and changes nothing. Only the person can let a post out.
+  signal-scout:
+    hands_to: community-manager
+    tools: [mcp__desk__get_feed, mcp__desk__submit_signal_scout]
+    max_turns: 10
+    max_tool_calls: 3
+    timeout_seconds: 600
+    budget_usd: 0.60
+  community-manager:
+    hands_to: compliance
+    tools: [mcp__desk__get_posts_to_write, mcp__desk__submit_community_manager]
+    max_turns: 10
+    max_tool_calls: 3
+    timeout_seconds: 600
+    budget_usd: 0.60
+  compliance:
+    hands_to: person
+    tools: [mcp__desk__get_drafts, mcp__desk__submit_compliance]
+    max_turns: 10
+    max_tool_calls: 3
+    timeout_seconds: 600
+    budget_usd: 0.60
+  stock-scout:
+    hands_to: stock-critic
+    tools: [mcp__desk__get_shortlist, mcp__desk__submit_stock_scout]
+    max_turns: 10
+    max_tool_calls: 3
+    timeout_seconds: 600
+    budget_usd: 0.60
+  stock-critic:
+    hands_to: person
+    tools: [mcp__desk__get_options, mcp__desk__submit_stock_critic]
+    max_turns: 10
+    max_tool_calls: 3
+    timeout_seconds: 600
+    budget_usd: 0.60
+  trade-reviewer:
+    hands_to: person
+    tools: [mcp__desk__get_open_trades, mcp__desk__submit_trade_reviewer]
+    max_turns: 10
+    max_tool_calls: 3
+    timeout_seconds: 600
+    budget_usd: 0.60
+  sim-trader:
+    hands_to: sim-checker
+    tools: [mcp__desk__get_simulation, mcp__desk__submit_sim_trader]
+    max_turns: 10
+    max_tool_calls: 3
+    timeout_seconds: 600
+    budget_usd: 0.60
+  sim-checker:
+    hands_to: person
+    tools: [mcp__desk__get_choices, mcp__desk__submit_sim_checker]
+    max_turns: 10
+    max_tool_calls: 3
+    timeout_seconds: 600
+    budget_usd: 0.60

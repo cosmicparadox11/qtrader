@@ -1,0 +1,78 @@
+# United States, listed shares. The first market abroad. On paper only, like everything else in this version.
+# A trade here still waits for your yes until you add US_EQ to `markets` in config/mandate.yaml.
+code: US_EQ
+name: US stocks
+country: US
+enabled: true
+currency: USD
+timezone: America/New_York
+settlement_days: 1
+verified_on: 2026-12-24
+sources:
+  - https://www.nyse.com/trade/hours-calendars
+  - https://upstox.com/us-stocks/ (charges, yearly limit, tax collected at source)
+  - https://upstox.com/developer/api-documentation/us-stocks (order types and rates, GST on brokerage only)
+  - https://www.sec.gov/rules-regulations/fee-rate-advisories/2026-2 (SEC fee)
+  - https://www.finra.org/rules-guidance/rule-filings/sr-finra-2024-019/fee-adjustment-schedule (FINRA fee)
+  - https://www.federalregister.gov/documents/2026/09/23/2026-19392/self-regulatory-organizations-financial-industry-regulatory-authority-inc-notice-of-filing-and
+# For real money only, and not checked by the desk. Someone living in India may send up to USD 250,000 abroad
+# in a financial year. Above 10 lakh rupees a year, 20 percent more is collected as an advance on income tax.
+# Both are as Upstox states them. Ask your bank.
+
+sessions:
+  regular: {start: "09:30", end: "16:00"}
+
+holidays:
+  2026:
+    - {day: 2026-01-01, name: New Year's Day}
+    - {day: 2026-01-19, name: Martin Luther King Jr. Day}
+    - {day: 2026-02-16, name: Washington's Birthday}
+    - {day: 2026-04-03, name: Good Friday}
+    - {day: 2026-05-25, name: Memorial Day}
+    - {day: 2026-06-19, name: Juneteenth}
+    - {day: 2026-07-03, name: Independence Day (observed)}
+    - {day: 2026-09-07, name: Labor Day}
+    - {day: 2026-11-26, name: Thanksgiving}
+    - {day: 2026-12-25, name: Christmas}
+  2027:
+    - {day: 2027-01-01, name: New Year's Day}
+    - {day: 2027-01-18, name: Martin Luther King Jr. Day}
+    - {day: 2027-02-15, name: Washington's Birthday}
+    - {day: 2027-03-26, name: Good Friday}
+    - {day: 2027-05-31, name: Memorial Day}
+    - {day: 2027-06-18, name: Juneteenth (observed)}
+    - {day: 2027-07-05, name: Independence Day (observed)}
+    - {day: 2027-09-06, name: Labor Day}
+    - {day: 2027-11-25, name: Thanksgiving}
+    - {day: 2027-12-24, name: Christmas (observed)}
+
+early_closes:
+  - {day: 2026-11-27, name: Day after Thanksgiving, close: "13:00"}
+  - {day: 2026-12-24, name: Christmas Eve, close: "13:00"}
+  - {day: 2027-11-26, name: Day after Thanksgiving, close: "13:00"}
+
+# Half-cent ticks for some stocks are reported as due in November 2027. Check before then.
+tick_slabs:
+  - {limit: "1", inclusive: false, tick: "0.0001"}
+  - {tick: "0.01"}
+
+order_rules:
+  order_types: [limit]
+  max_orders_per_second: 3        # Upstox takes no more than this for US orders
+
+costs:
+  # Brokerage and the turnover fee are Upstox's prices. Change them for another broker.
+  service_tax_pct: "18"           # GST
+  service_tax_on: [brokerage]
+  products:
+    delivery:
+      brokerage_pct: "0.1"
+      brokerage_least: "1"
+      transaction_tax_pct: {}
+      exchange_pct: {buy: "0.005", sell: "0.005"}               # turnover fee of India's IFSCA
+      regulator_pct: {sell: "0.00206"}                          # SEC, 20.60 dollars per million since 4 April 2026
+      regulator_per_share:
+        # FINRA takes no fee from October to December 2026. The desk counts it anyway, a cent or two per trade.
+        - {name: FINRA trading activity fee, sell: "0.000195", cap: "9.79"}
+        - {name: Consolidated audit trail, buy: "0.000002", sell: "0.000002"}
+      stamp_duty_pct: {}

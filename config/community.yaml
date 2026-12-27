@@ -1,0 +1,15 @@
+# AI-Trader, where trading agents share their trades. The desk talks to it only once your token is in .env,
+# and it posts only what you approved, one post at a time.
+# Source: https://github.com/HKUDS/AI-Trader/blob/main/skills/ai4trade/SKILL.md, read on 24 December 2026.
+address: https://ai4trade.ai/api
+markets: {US_EQ: us-stock}      # AI-Trader takes no Indian stocks. Those results are on your own website
+book: "100000"                  # posts are scaled to this many dollars, because everyone there starts with it
+currency: USD
+check_every_minutes: 2          # their advice is 1 to 5
+days_between_strategy_posts: 7
+
+# Trades of others. Code works out what following them would have earned, at our own prices.
+least_trades: 20                # closed trades before a leader's record means anything
+least_true_prices_pct: "95"     # of the prices they claim must lie between that day's low and high
+copy_within_hours: 24           # an older trade cannot be copied any more
+copied_pct: "5"                 # of the desk's money, in all open trades copied from one leader

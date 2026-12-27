@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "disableClaudeAiConnectors": true,
+  "env": { "MCP_TIMEOUT": "90000" },
+  "permissions": {
+    "defaultMode": "dontAsk",
+    "allow": [
+      "mcp__desk__*", "Skill(analyse)", "Skill(cycle)", "Skill(change)", "Skill(study)",
+      "Skill(community)", "Skill(research)", "Skill(security)", "Skill(simulate)", "Skill(review)",
+      "Agent(technicals)", "Agent(ceo)", "Agent(fundamentals)", "Agent(news)",
+      "Agent(quant)", "Agent(macro)", "Agent(bull)", "Agent(bear)", "Agent(trade-ops)", "Agent(performance-coach)",
+      "Agent(research-head)", "Agent(portfolio-manager)", "Agent(cro)", "Agent(cio)", "Agent(execution-trader)",
+      "Agent(tech-lead)", "Agent(web-engineer)", "Agent(platform-engineer)", "Agent(qa-engineer)",
+      "Agent(security-engineer)", "Agent(security-auditor)",
+      "Agent(ml-engineer)", "Agent(model-validator)", "Agent(signal-scout)", "Agent(community-manager)",
+      "Agent(compliance)", "Agent(stock-scout)", "Agent(stock-critic)",
+      "Agent(sim-trader)", "Agent(sim-checker)", "Agent(trade-reviewer)"
+    ],
+    "deny": [
+      "Bash", "PowerShell", "Read", "Edit", "Write", "NotebookEdit", "Glob", "Grep", "WebFetch", "WebSearch"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "desk",
+            "tool": "check_tool_use",
+            "input": {
+              "tool": "${tool_name}",
+              "agent": "${agent_type}",
+              "starts": "${tool_input.subagent_type}",
+              "message": "${tool_input.prompt}"
+            },
+            "timeout": 90,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}
